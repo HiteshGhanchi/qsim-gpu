@@ -1,4 +1,4 @@
-"""VQE for H2 in the STO-3G basis.
+"""VQE for small molecules (H2, LiH, ...) from precomputed qubit Hamiltonians.
 
 The variational quantum eigensolver: a parameterised circuit prepares a trial state, the
 simulator returns its exact energy <psi(theta)|H|psi(theta)>, and a classical optimiser
@@ -10,9 +10,14 @@ Two stages:
   state |0011> (spin orbitals 0 and 1 occupied), then apply exp(theta * (T - T^dagger)) for two
   single excitations (0->2, 1->3) and one double excitation (0,1 -> 2,3).
 
-The excitation generators are built here in NumPy from Jordan-Wigner fermion operators and
-split into Pauli strings numerically, so no chemistry library is needed at run time. Each
-exp(i*phi*P) becomes a basis change, a CX ladder, one Rz, and the undo.
+General molecules (any number of spin orbitals / electrons, e.g. LiH in an active space) use the
+same UCCSD construction: all spin-conserving singles and doubles from the Hartree-Fock reference
+(qsimgpu.algorithms.fermion builds their Jordan-Wigner Pauli form symbolically), one Trotter step.
+Hamiltonians are read from JSON files written offline by scripts/gen_hamiltonians.py; the H2 file
+in the older format (data/h2_hamiltonians.json) is still read as it is.
+
+Each exp(i*phi*P) becomes a basis change, a CX ladder, one Rz, and the undo. No chemistry library
+is needed at run time.
 """
 
 from __future__ import annotations
@@ -22,13 +27,13 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from functools import cache
-from itertools import product
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
 
+from qsimgpu.algorithms import fermion
 from qsimgpu.backends.base import Backend
 from qsimgpu.circuit import Circuit
 
@@ -72,11 +77,37 @@ def hamiltonian_matrix(terms: Terms) -> NDArray[np.complex128]:
 
 def exact_ground_energy(terms: Terms, n_electrons: int | None = None) -> float:
     """Lowest eigenvalue, optionally only among basis states with n_electrons ones (JW)."""
-    h = hamiltonian_matrix(terms)
     if n_electrons is not None:
-        keep = [i for i in range(h.shape[0]) if bin(i).count("1") == n_electrons]
-        h = h[np.ix_(keep, keep)]
-    return float(np.linalg.eigvalsh(h).min())
+        return fermion.sector_ground_energy(terms, n_electrons)
+    return float(np.linalg.eigvalsh(hamiltonian_matrix(terms)).min())
+
+
+# --- general Hamiltonian files ---------------------------------------------------------------
+
+@dataclass
+class MoleculeData:
+    """A set of qubit Hamiltonians for one molecule over a grid of bond lengths."""
+
+    molecule: str
+    n_qubits: int
+    n_electrons: int
+    points: list[dict[str, Any]]  # each: bond_length_angstrom, terms, hf_energy, reference energies
+    meta: dict[str, Any] = field(default_factory=dict)
+
+
+def load_hamiltonians(path: Path) -> MoleculeData:
+    """Read a Hamiltonian file in the general format (format "qsimgpu-hamiltonians", version 1),
+    or the older H2 file, which becomes the same structure with its 4-qubit terms."""
+    raw = json.loads(Path(path).read_text())
+    if raw.get("format") != "qsimgpu-hamiltonians":  # the original H2 file
+        points = [dict(p, terms=[(float(c), str(s)) for c, s in p["terms_4q"]])
+                  for p in raw["points"]]
+        return MoleculeData("H2", 4, 2, points, {k: v for k, v in raw.items() if k != "points"})
+    if raw.get("version") != 1:
+        raise ValueError(f"unsupported Hamiltonian file version {raw.get('version')}")
+    points = [dict(p, terms=[(float(c), str(s)) for c, s in p["terms"]]) for p in raw["points"]]
+    return MoleculeData(raw["molecule"], raw["n_qubits"], raw["n_electrons"], points,
+                        {k: v for k, v in raw.items() if k != "points"})
 
 
 # --- building blocks -----------------------------------------------------------------
@@ -111,47 +142,17 @@ def add_pauli_rotation(c: Circuit, pauli: str, phi: float) -> None:
             c.rx(-math.pi / 2, q)
 
 
-def _annihilation(j: int, n: int) -> NDArray[np.complex128]:
-    """Jordan-Wigner a_j on n qubits: Z on qubits below j, (X + iY)/2 on qubit j."""
-    lower = np.array([[0, 1], [0, 0]], dtype=complex)  # |0><1| removes a fermion from qubit j
-    m = np.array([[1.0 + 0j]])
-    for q in reversed(range(n)):  # highest qubit is the first Kronecker factor
-        m = np.kron(m, lower if q == j else (_P1["Z"] if q < j else _P1["I"]))
-    return m
-
-
-def pauli_decomposition(matrix: NDArray[np.complex128], tol: float = 1e-12
-                        ) -> list[tuple[complex, str]]:
-    """Write a 2^n x 2^n matrix as sum c_P * P. c_P = Tr(P M) / 2^n."""
-    n = int(round(math.log2(matrix.shape[0])))
-    out = []
-    for chars in product("IXYZ", repeat=n):
-        p = "".join(chars)
-        coeff = complex(np.trace(pauli_matrix(p) @ matrix) / 2**n)
-        if abs(coeff) > tol:
-            out.append((coeff, p))
-    return out
-
-
 @cache
-def uccsd_generators(n_qubits: int = 4) -> tuple[tuple[tuple[float, str], ...], ...]:
-    """Pauli form of the three H2 excitation generators T - T^dagger.
+def uccsd_generators(n_qubits: int = 4, n_electrons: int = 2
+                     ) -> tuple[tuple[tuple[float, str], ...], ...]:
+    """Pauli form of every UCCSD excitation generator T - T^dagger.
 
     Each generator G is anti-Hermitian, so G = i * sum g_P P with real g_P. Returned as
-    ((g_P, P), ...) per excitation, in the order: single 0->2, single 1->3, double 01->23.
+    ((g_P, P), ...) per excitation, singles first, in fermion.uccsd_excitations order. For H2
+    (4, 2): single 0->2, single 1->3, double 01->23.
     """
-    a = [_annihilation(j, n_qubits) for j in range(n_qubits)]
-    ad = [m.conj().T for m in a]
-    excitations = [ad[2] @ a[0], ad[3] @ a[1], ad[3] @ ad[2] @ a[1] @ a[0]]
-    result = []
-    for t in excitations:
-        g = t - t.conj().T
-        terms = []
-        for coeff, p in pauli_decomposition(g):
-            assert abs(coeff.real) < 1e-12, "generator must be anti-Hermitian"
-            terms.append((float(coeff.imag), p))
-        result.append(tuple(terms))
-    return tuple(result)
+    return tuple(tuple(fermion.excitation_generator(e, n_qubits))
+                 for e in fermion.uccsd_excitations(n_qubits, n_electrons))
 
 
 # --- ansatz circuits -------------------------------------------------------------------
@@ -159,13 +160,19 @@ def uccsd_generators(n_qubits: int = 4) -> tuple[tuple[tuple[float, str], ...], 
 HF_STATE_4Q = 0b0011  # spin orbitals 0 (alpha) and 1 (beta) occupied
 
 
-def uccsd_circuit(theta: Sequence[float]) -> Circuit:
-    """HF state, then exp(theta_k * G_k) for the three H2 excitations (one Trotter step)."""
-    c = Circuit(4).x(0).x(1)
-    for t, gen in zip(theta, uccsd_generators(), strict=True):
+def uccsd_circuit(theta: Sequence[float], n_qubits: int = 4, n_electrons: int = 2) -> Circuit:
+    """HF state, then exp(theta_k * G_k) for every UCCSD excitation (one Trotter step)."""
+    c = Circuit(n_qubits)
+    for q in range(n_electrons):
+        c.x(q)
+    for t, gen in zip(theta, uccsd_generators(n_qubits, n_electrons), strict=True):
         for g, p in gen:
             add_pauli_rotation(c, p, t * g)
     return c
+
+
+def n_uccsd_parameters(n_qubits: int, n_electrons: int) -> int:
+    return len(fermion.uccsd_excitations(n_qubits, n_electrons))
 
 
 def two_qubit_ansatz(theta: Sequence[float]) -> Circuit:
@@ -185,6 +192,8 @@ class VQEPoint:
     hf: float
     theta: list[float]
     evaluations: int
+    iterations: int = 0
+    seconds: float = 0.0
 
     @property
     def error(self) -> float:
@@ -210,7 +219,11 @@ def energy_function(backend: Backend, terms: Terms,
 
 
 def minimise(energy: Callable[[NDArray[Any]], float], theta0: NDArray[Any],
-             fd_step: float = 1e-5) -> tuple[NDArray[Any], float, int]:
+             fd_step: float = 1e-5) -> tuple[NDArray[Any], float, int, int]:
+    """L-BFGS-B with finite-difference gradients.
+
+    Returns (theta, energy, number of energy evaluations, number of optimiser iterations).
+    """
     try:
         from scipy.optimize import minimize
     except ImportError as exc:
@@ -218,13 +231,14 @@ def minimise(energy: Callable[[NDArray[Any]], float], theta0: NDArray[Any],
 
     res = minimize(energy, theta0, method="L-BFGS-B",
                    options={"eps": fd_step, "ftol": 1e-12, "gtol": 1e-8, "maxiter": 500})
-    return np.asarray(res.x), float(res.fun), int(res.nfev)
+    return np.asarray(res.x), float(res.fun), int(res.nfev), int(res.nit)
 
 
 def run_scan(make_backend: Callable[[int], Backend], stage: str = "4q",
              points: list[dict[str, Any]] | None = None, fd_step: float = 1e-5) -> VQEScan:
     """VQE over the bond-length grid, warm-starting each point from the previous optimum."""
     data = load_h2_data() if points is None else points
+    ansatz: Ansatz
     if stage == "4q":
         n, key, ansatz, theta = 4, "terms_4q", uccsd_circuit, np.zeros(3)
     elif stage == "2q":
@@ -236,7 +250,36 @@ def run_scan(make_backend: Callable[[int], Backend], stage: str = "4q",
     for p in data:
         terms = p[key]
         exact = exact_ground_energy(terms, n_electrons=2 if stage == "4q" else None)
-        theta, e, nfev = minimise(energy_function(backend, terms, ansatz), theta, fd_step)
+        theta, e, nfev, nit = minimise(energy_function(backend, terms, ansatz), theta, fd_step)
         scan.points.append(VQEPoint(p["bond_length_angstrom"], e, exact, p["fci_energy"],
-                                    p["hf_energy"], [float(t) for t in theta], nfev))
+                                    p["hf_energy"], [float(t) for t in theta], nfev, nit))
+    return scan
+
+
+def run_molecule_scan(make_backend: Callable[[int], Backend], data: MoleculeData,
+                      fd_step: float = 1e-5) -> VQEScan:
+    """UCCSD-VQE over every point of a Hamiltonian file, warm-starting from the previous optimum.
+
+    `exact` is the lowest eigenvalue of the same qubit Hamiltonian among states with the right
+    electron number (for an active-space Hamiltonian that equals CASCI, not full FCI); `fci` is
+    the file's full-FCI energy when present, for context.
+    """
+    import time
+
+    n, ne = data.n_qubits, data.n_electrons
+    backend = make_backend(n)
+    theta = np.zeros(n_uccsd_parameters(n, ne))
+    scan = VQEScan(f"{data.molecule} {n}q UCCSD")
+
+    def ansatz(t: Sequence[float]) -> Circuit:
+        return uccsd_circuit(t, n, ne)
+
+    for p in data.points:
+        t0 = time.perf_counter()
+        exact = exact_ground_energy(p["terms"], n_electrons=ne)
+        theta, e, nfev, nit = minimise(energy_function(backend, p["terms"], ansatz), theta, fd_step)
+        scan.points.append(VQEPoint(p["bond_length_angstrom"], e, exact,
+                                    float(p.get("fci_energy", float("nan"))), p["hf_energy"],
+                                    [float(t) for t in theta], nfev, nit,
+                                    time.perf_counter() - t0))
     return scan

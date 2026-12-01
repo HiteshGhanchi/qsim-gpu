@@ -5,6 +5,13 @@ version is 0.x, minor releases may change the public API.
 
 ## [Unreleased]
 
+### Added
+- General VQE: UCCSD for any number of spin orbitals and electrons (`qsimgpu.algorithms.fermion`,
+  `vqe.run_molecule_scan`), a general Hamiltonian file format, `scripts/gen_hamiltonians.py`
+  (active spaces chosen by symmetry), and LiH data (6 qubits) with results.
+- Pyodide support checked in CI; browser test page.
+- Golden-file check of GPU results on CPU-only CI.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added

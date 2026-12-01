@@ -479,3 +479,43 @@ from it.
   with the test page.
 - UNVERIFIED: Firefox timings, which can't be measured from this environment. Open `index.html` in
   Firefox (instructions on the page) to record them.
+
+## W8 result: general VQE and LiH (2026-12-02)
+
+- **General UCCSD.** `qsimgpu/algorithms/fermion.py` builds Jordan–Wigner ladder operators as Pauli strings
+  symbolically (an exact Pauli product table), so generators for any number of spin orbitals don't need
+  dense 2^n matrices or 4^n Pauli traces. Excitations are all spin-conserving singles and doubles from the
+  Hartree–Fock reference (orbitals 0 … n_e−1 filled, interleaved spin). For H₂ (4, 2) this reproduces the
+  previous excitations and generators exactly. Tests compare the symbolic generators with dense matrices
+  at 4 and 6 qubits (difference 0), and the general scan reproduces the H₂ energies within 1e-10 Ha.
+- **Exact references** use the Hamiltonian restricted to the right electron number
+  (`fermion.sector_matrix`, C(n, n_e)² entries instead of 4^n).
+- **Hamiltonian file format** "qsimgpu-hamiltonians" v1: molecule, basis, mapping, n_qubits, n_electrons,
+  active space, generation settings and versions, and per point: terms, nuclear repulsion, HF, FCI, CASCI
+  and exact energies. `vqe.load_hamiltonians` also reads the original H₂ file unchanged.
+- **Generator** `scripts/gen_hamiltonians.py` (PySCF 2.15.1, OpenFermion 1.8.1). Active space by symmetry:
+  for LiH, Li 1s frozen and the lowest 3 A1 (σ) orbitals active. The π orbitals can't mix into the σ bond
+  by symmetry, and choosing by label stays stable when orbital energies reorder along the grid. Result:
+  **6 qubits, 2 electrons, 8 UCCSD parameters**, 118 Pauli terms per point, 21 points from 1.0 to 3.0 Å.
+  Before writing it checks exact = CASCI and HF element = HF energy (1e-8). Reruns agree to 1.3e-13 (term
+  coefficients) but are not bit-identical, because PySCF's iterative solvers round differently from run to
+  run. Term strings, orbitals and the active space are identical. The test checks 1e-12.
+- **Results** (laptop, `bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_numpy.json`,
+  `vqe_lih_cuda_complex128.json`):
+
+  | Measure | Result |
+  |---|---|
+  | worst \|VQE − exact (CASCI)\| | 1.7e-10 Ha, on both backends |
+  | minimum | 1.6 Å, −7.881072 Ha |
+  | iterations per point | 7–13 |
+  | wall time | about 51 s on NumPy, 68 s on the GPU in complex128; 6 qubits is too small for the GPU to help |
+
+- **Not chemical accuracy against full FCI everywhere:** the 3-orbital active space itself misses
+  0.5–2.2 mHa of correlation energy (2.2e-3 Ha at 1.0 Å, 1.3e-3 Ha at the minimum). VQE is exact for the
+  Hamiltonian it is given; a larger active space (for example all 5 valence orbitals = 10 qubits) would
+  be needed to get within 1.6e-3 Ha of FCI at short distances. Not done here.
+- **complex64 fails for LiH VQE** (`vqe_lih_cuda_complex64_failed.json`, kept as evidence). The optimiser
+  stops after 0–2 iterations and errors reach 3.5e-2 Ha: single-precision energy noise (about 1e-6 Ha for an
+  8 Ha energy summed over 118 terms) swamps forward-difference gradients. `bench/run_vqe.py` therefore uses
+  complex128 on the GPU by default. H₂ (about 1 Ha, 15 terms) still converges in complex64.
+  Analytic (parameter-shift) gradients would be the other fix; that goes on the Later list.

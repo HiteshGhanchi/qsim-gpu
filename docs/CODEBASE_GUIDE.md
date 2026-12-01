@@ -179,9 +179,12 @@ basis state. A one-gate block is left alone so it keeps its specialised kernel.
 | `qft.py` | H + controlled-phase ladder + swaps; `qft_gates()` can target any qubit list (Shor uses it on 8 of 12 qubits) | QFT of each basis state equals e^{2πixk/N}/√N; a comb with spacing r peaks at multiples of N/r |
 | `grover.py` | oracle (X-wrapped multi-controlled Z) + diffusion; `optimal_iterations()` compares floor vs round of π/4·√N | n=2 certain after 1 round; n=3 gives 0.945 after 2; matches sin²((2k+1)θ) |
 | `shor15.py` | 8 input + 4 output qubits, controlled multiplication by a^(2^j) mod 15 as swap/X networks, inverse QFT, continued fractions + gcd | every multiplier circuit checked against a^p·y mod 15 for all y; a=7 peaks at 0/64/128/192; recovers r and 3 × 5 |
-| `vqe.py` | H₂ energy scan: Hamiltonian loading, exact diagonalisation, Pauli-rotation circuits, UCCSD generators, SciPy optimiser | each building block vs `scipy.linalg.expm`; whole scan within chemical accuracy |
+| `vqe.py` | molecule energy scans: Hamiltonian files (general format + the original H₂ file), exact energies in the right electron-number sector, Pauli-rotation circuits, UCCSD for any number of orbitals/electrons, SciPy optimiser | each building block vs `scipy.linalg.expm`; H₂ and LiH within chemical accuracy of the exact energy |
+| `fermion.py` | Jordan–Wigner fermion operators as Pauli strings (symbolic, no dense matrices), spin-conserving UCCSD excitations, exact energies of a Hamiltonian restricted to n electrons | generators equal dense-matrix construction at 4 and 6 qubits |
 
-### `scripts/gen_h2_hamiltonians.py` and `data/h2_hamiltonians.json`
+### `scripts/gen_hamiltonians.py`, `scripts/gen_h2_hamiltonians.py` and `data/*_hamiltonians.json`
+`gen_hamiltonians.py` is the general generator (`h2`, `lih`): PySCF with point-group symmetry, FCI, an active space chosen by symmetry (LiH: Li 1s frozen, lowest σ orbitals active) with CASCI, OpenFermion active-space integrals and Jordan–Wigner. It checks that the qubit Hamiltonian's exact energy equals CASCI (or FCI) and that its Hartree–Fock element equals the HF energy before writing the general format (`"format": "qsimgpu-hamiltonians"`, version 1). The older H₂ script and file below are kept as they are and still read.
+
 Run once, offline, in a separate environment with PySCF and OpenFermion. For each of 45 bond
 lengths: Hartree–Fock and full CI in PySCF, molecular integrals → fermionic Hamiltonian →
 Jordan–Wigner (4 qubits) and symmetry-reduced Bravyi–Kitaev (2 qubits). Before writing, it
@@ -205,7 +208,7 @@ typed by hand.
 | `test_qasm.py` | parsing, gate mapping, expressions, gate definitions, error positions, exact round trips, 22 MQT Bench files and random Qiskit circuits against Aer |
 | `test_measurement.py` | measure/reset/condition IR, 50/50 binomial test on \|+⟩, collapse and reset, identical bits on NumPy and CUDA, shots, teleportation, bit-flip code |
 | `test_views.py` | `on_step` order and count, marginal bit order, Bloch vectors of known states, trace format, NumPy vs CUDA traces |
-| `test_vqe.py` | Pauli rotations, UCCSD generators, data cross-checks, chemical accuracy over the grid |
+| `test_vqe.py` | Pauli rotations, UCCSD generators (symbolic vs dense), data cross-checks for H₂ and LiH, H₂ results unchanged by the general code, chemical accuracy for H₂ and LiH, generator reproducibility (needs PySCF) |
 
 ### `bench/`
 | File | Question |
@@ -222,6 +225,7 @@ typed by hand.
 | `run_b7_compare.py` | B7: same circuits on qsim, Aer CPU/GPU, cuStateVec |
 | `run_b8_scale.py` | B8: grow n until out of memory |
 | `run_vqe_h2.py` | the H₂ energy curve |
+| `run_vqe.py` | UCCSD-VQE for any Hamiltonian file (`--molecule lih`, `--backend`, `--dtype`), with iterations and wall time |
 | `run_shots_cost.py` | `run_shots` cost with and without mid-circuit measurement |
 | `run_step_overhead.py` | cost of the `on_step` hook and of traces; NumPy vs CUDA agreement of views |
 | `run_all.py` | everything above in order (`--big` for a 16 GB GPU) |

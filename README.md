@@ -30,7 +30,7 @@ is in understanding why classical simulation is expensive, and in making it fast
 | `qsimgpu/backends/numpy_backend.py` | The reference simulator: simple, double precision, used to judge everything else |
 | `qsimgpu/backends/cuda_backend.py` + `qsimgpu/kernels/*.cu` | The GPU simulator: CUDA C kernels compiled at run time through CuPy |
 | `qsimgpu/passes/fusion.py` | Gate fusion: merge consecutive gates into one matrix, so the state is streamed fewer times |
-| `qsimgpu/algorithms/` | GHZ, Grover, QFT, Shor (N = 15), VQE for H₂ |
+| `qsimgpu/algorithms/` | GHZ, Grover, QFT, Shor (N = 15), teleportation, bit-flip code, VQE for H₂ and LiH |
 | `bench/` | Benchmarks; every result is stored as JSON with the GPU, driver, CUDA and library versions |
 | `tests/` | 300+ tests: CPU tests run anywhere, GPU tests skip themselves without a GPU |
 | `docs/` | Decisions with evidence, environment, interview write-up, a file-by-file guide |
@@ -176,6 +176,19 @@ H₂ VQE (chemical accuracy is 1.6e-3 Ha):
 - GPU, complex64: worst |VQE − exact| over 45 bond lengths **7.3e-05 Ha**, minimum at 0.75 Å (`bench/results/tesla-t4/vqe_h2_4q_cuda.json`).
 
 <!-- report:end -->
+
+**VQE for LiH** (STO-3G, Li 1s frozen, 2 electrons in 3 σ orbitals = 6 qubits, 8 UCCSD
+parameters; `data/lih_hamiltonians.json`, 21 bond lengths from 1.0 to 3.0 Å). Measured on the
+laptop (`bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_*.json`):
+- VQE matches the exact energy of the same active-space Hamiltonian (= CASCI) within **1.7e-10 Ha**
+  at every point, on NumPy and on the GPU in complex128. The minimum is at 1.6 Å.
+- Compared with *full* FCI it is off by up to 2.2e-3 Ha (at 1.0 Å, 1.3e-3 Ha at the minimum). That
+  is the cost of the small active space, not of the VQE; it is above chemical accuracy at short
+  bond lengths.
+- On the GPU in complex64 the optimiser stalls (errors up to 3.5e-2 Ha). Single-precision energy
+  noise (around 1e-6 Ha for 118 terms of an 8 Ha energy) swamps the finite-difference gradients.
+  So LiH runs in complex128, which the GPU backend supports. H₂ (smaller energies, 15 terms) works
+  in complex64.
 
 ## Install
 
