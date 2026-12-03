@@ -1,0 +1,63 @@
+{
+  "benchmark": "w6_pyodide_browser",
+  "note": "Recorded with web/pyodide-check/index.html (served over HTTP) in a desktop Chromium-based browser reporting Chrome/158 on the RTX 3050 laptop's CPU (Linux), 2026-12-03. NumPy backend (complex128) inside Pyodide; values pasted from the page. Not Firefox. Timings are about 2.2-2.7x slower than the 2026-11-27 run on the same laptop; a run in the built-in browser pane the same day was similarly slow (0.095 / 0.31 / 4.19 ms per gate), so the difference is most likely the machine's state that day, not the browser.",
+  "info": {
+    "python": "3.14.2",
+    "numpy": "2.4.6",
+    "qsimgpu": "0.2.0",
+    "platform": "Emscripten-5.0.3-wasm32-32bit"
+  },
+  "browser": "Chromium-based, Chrome/158.0.0.0, Linux",
+  "startup_ms": 6306.2,
+  "timings": [
+    {
+      "n": 10,
+      "gates": 58,
+      "ms_total": 6.4,
+      "ms_per_gate": 0.11
+    },
+    {
+      "n": 14,
+      "gates": 82,
+      "ms_total": 34.5,
+      "ms_per_gate": 0.421
+    },
+    {
+      "n": 18,
+      "gates": 106,
+      "ms_total": 437.1,
+      "ms_per_gate": 4.124
+    }
+  ],
+  "largest_qubits_that_ran": 26,
+  "results": {
+    "bell": [
+      [
+        0.7071067811865475,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0.7071067811865475,
+        0
+      ]
+    ],
+    "ghz_probabilities": [
+      0.4999999999999999,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.4999999999999999
+    ]
+  }
+}

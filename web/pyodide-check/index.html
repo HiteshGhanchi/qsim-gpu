@@ -58,8 +58,14 @@ json.dumps(data)`));
   // Record only the engine name and version, not the full user-agent string (which can name the
   // app or device the page runs in).
   const ua = navigator.userAgent;
-  const m = ua.match(/(Firefox|Edg|Chrome|Version)\/([\d.]+)/);
-  out.browser = m ? `${m[1] === "Version" ? "Safari" : m[1]} ${m[2]}` : "unknown";
+  // Check in this order: Edge's string also contains "Chrome/", and Chrome's contains "Safari/".
+  let m = null;
+  for (const [name, re] of [["Firefox", /Firefox\/([\d.]+)/], ["Edge", /Edg\/([\d.]+)/],
+                            ["Chrome", /Chrome\/([\d.]+)/], ["Safari", /Version\/([\d.]+)/]]) {
+    const hit = ua.match(re);
+    if (hit) { m = `${name} ${hit[1]}`; break; }
+  }
+  out.browser = m || "unknown";
   out.startup_ms = startup_ms;
   window.qsimResult = out;
   status.innerHTML = '<span class="ok">Done.</span> Copy the JSON below into bench/results/.';
