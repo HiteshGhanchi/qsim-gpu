@@ -111,8 +111,13 @@ def test_each_timed_operation_does_what_its_label_says(dtype: type) -> None:
 
     from qsimgpu import gates
 
-    n, mid = 8, 4
+    n = 12
+    mid = n // 2  # the qubit operations() targets
+    state_bytes = (1 << n) * np.dtype(dtype).itemsize
+    pool = cp.get_default_memory_pool()
+    before = pool.used_bytes()  # other tests (or CuPy itself) may hold small blocks
     cleanup, ops, peek = rc.operations(n, dtype, passes=1)
+    assert pool.used_bytes() - before >= 3 * state_bytes  # state, copy source, copy target
     ops["copy"]()
     psi, dst = peek()
     assert np.all(dst == 1)
@@ -127,6 +132,7 @@ def test_each_timed_operation_does_what_its_label_says(dtype: type) -> None:
     assert peek()[0][[0, 1 << mid]] == pytest.approx(ref, abs=1e-6)
     ops["h_target0"]()
     assert abs(peek()[0][1]) == pytest.approx(0.5, abs=1e-6)
-    pool = cp.get_default_memory_pool()
     cleanup()
-    assert pool.used_bytes() == 0
+    # The three state-sized buffers are gone. A small block CuPy keeps (1 KiB was seen with
+    # Kaggle's preinstalled CuPy) is tolerated; it is far smaller than one state.
+    assert pool.used_bytes() - before < state_bytes
