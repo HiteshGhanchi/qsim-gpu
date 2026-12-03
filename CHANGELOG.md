@@ -11,6 +11,13 @@ version is 0.x, minor releases may change the public API.
   (active spaces chosen by symmetry), and LiH data (6 qubits) with results.
 - Pyodide support checked in CI; browser test page.
 - Golden-file check of GPU results on CPU-only CI.
+- B6 re-check (`bench/run_b6_recheck.py`) of complex128 vs complex64 on copy, X, Rz and H, and
+  `scripts/kaggle_run.py push --bench` to run one benchmark on Kaggle.
+
+### Changed
+- Precision results corrected. On the Tesla T4, complex128 costs about 2× per operation (its extra
+  bytes); the earlier 3.6–3.9× did not reproduce. On the laptop GPU the H gate is 2.7–3.1×. README
+  precision table is built from the re-check.
 
 ## [0.2.0] - 2026-11-27
 

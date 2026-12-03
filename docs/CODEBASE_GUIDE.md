@@ -222,6 +222,7 @@ typed by hand.
 | `run_b4_specialised.py` | B4: specialised vs general kernels |
 | `run_b5_fusion.py` | B5: fusion width m = 1..5 |
 | `run_b6_precision.py` | B6: complex64 vs complex128 |
+| `run_b6_recheck.py` | B6 re-check: copy, X, Rz and H in both precisions, 5 rounds with the dtype order alternating; clocks and throttle reasons recorded per timing |
 | `run_b7_compare.py` | B7: same circuits on qsim, Aer CPU/GPU, cuStateVec |
 | `run_b8_scale.py` | B8: grow n until out of memory |
 | `run_vqe_h2.py` | the H₂ energy curve |
@@ -242,6 +243,7 @@ installs the package, runs all tests and `bench.run_all --big`, runs the Aer GPU
 comparisons in their own environments, and zips the results. `kaggle_run.py push|status|fetch`
 sends it to a free Kaggle T4 as a private script (`notebooks/kaggle/run_on_kaggle.py`) using the
 owner's own Kaggle CLI login; `notebooks/colab_run.ipynb` runs the same script on Colab.
+`kaggle_run.py push --bench "bench.run_b6_recheck"` runs one benchmark module instead of the whole suite.
 
 ### `lessons/`
 `lesson0.py` builds a 1- and 2-qubit simulator in plain Python. `lesson1_cuda.py` shows the
@@ -311,8 +313,9 @@ difference becomes a relative phase that changes results. There's a test for exa
    memory). Width 2 then ran the QFT 1.84× and a random circuit 1.57× faster than the
    general-kernel baseline. Widths 4–5 are still slower: too much arithmetic per byte and too
    many registers.
-5. **Precision:** complex128 costs 2.5–2.8× per gate, more than the 2× byte ratio, because this
-   consumer GPU's double-precision units are slow. And one qubit less fits.
+5. **Precision:** on the T4, complex128 costs its extra bytes (1.97–2.09× per operation in a
+   re-check). On the laptop GPU the H gate is 2.7–3.1×, because its double-precision units are slow.
+   And one qubit less fits.
 6. **Fair comparison:** with every engine returning the same number and simulating the full
    state, qsim ran 1.2–1.7× faster than cuStateVec's general per-gate API from 18 qubits up,
    and 3.4–5.3× faster than Aer GPU at 24 qubits. Below 14 qubits cuStateVec was faster
@@ -370,7 +373,7 @@ to a memory-bound kernel. Compiling one kernel per matrix size fixed it.
 basis is classically solvable, which is why it's the validation case.
 
 **Why complex64?** Its error (~1e-7) is far below what the algorithms need, and it halves memory
-traffic and adds one qubit of capacity. complex128 is available and measured at 2.5–2.8× the cost.
+traffic and adds one qubit of capacity. complex128 is available; on the T4 it costs about 2× per operation, and on the laptop the H gate costs 2.7–3.1×.
 
 **What would you do next?** Run the benchmarks on a 16 GB T4 (29–30 qubits). Make fusion
 smarter (keep diagonal runs diagonal, allow reordering gates on disjoint qubits). Add shared-memory

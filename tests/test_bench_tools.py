@@ -45,3 +45,17 @@ def test_bandwidth_gate_flags_a_gpu_far_below_its_published_figure(
     assert check["suspect"] is True and check["published_GBps"] == 1e6
     monkeypatch.setitem(run_env.PUBLISHED_BANDWIDTH, name, (1.0, "test value"))
     assert run_env.bandwidth_check(name)["suspect"] is False
+
+
+def test_precision_section_uses_the_isolated_recheck_when_present() -> None:
+    t4 = report.Results(report.RESULTS / "tesla-t4", allow_suspect=False)
+    text = "\n".join(report.section_precision(t4))
+    assert "b6_recheck.json" in text and "| Qubits | copy | X | Rz | H |" in text
+    assert "1.1e-07" in text  # accuracy still comes from b6_precision
+
+
+def test_precision_section_falls_back_to_b6_precision(tmp_path: Path) -> None:
+    src = report.RESULTS / "tesla-t4" / "b6_precision.json"
+    (tmp_path / "b6_precision.json").write_text(src.read_text())
+    text = "\n".join(report.section_precision(report.Results(tmp_path, allow_suspect=False)))
+    assert "| Qubits | complex64 (ms/gate) |" in text and "b6_recheck" not in text

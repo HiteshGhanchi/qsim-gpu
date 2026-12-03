@@ -70,10 +70,11 @@ What the measurements show, in words (the numbers are in the generated tables be
   wider blocks need more arithmetic than the memory savings are worth on these GPUs. The first
   fusion kernel was slower than no fusion at all because its per-thread arrays didn't fit in
   registers; one compiled kernel per matrix size fixed it.
-- **Double precision costs more than its bytes** on both GPUs measured, because their FP64 units
-  are slow. On the T4 the measured cost isn't yet consistent across sizes (about 3.6–3.9× at 20–24
-  qubits but 2.0× at 26), which needs a re-check. complex64 stays the default; its error stays
-  around 1e-7.
+- **Double precision costs about its extra bytes on the T4.** complex128 takes 1.97–2.09× the time
+  of complex64 for every operation tested (copy, X, Rz, H) at 20–26 qubits, so the H gate stays
+  memory-bound. On the RTX 3050 Laptop, copy, X and Rz are about 2×, but H is 2.7–3.1×, because
+  its FP64 arithmetic is slow on that GPU. An earlier T4 figure of 3.6–3.9× did not reproduce
+  and should not be used. complex64 stays the default; its error stays around 1e-7.
 - **Comparison with other simulators** uses the same circuits, the same precision and the same
   returned value on every engine, with Aer's qubit truncation off. It covers two GPUs, two circuit
   families and cuStateVec's general per-gate API only, so it isn't a general ranking.
@@ -144,12 +145,14 @@ Gate fusion, 24 qubits (B5, `bench/results/tesla-t4/b5_fusion.json`):
 
 Precision (B6, `bench/results/tesla-t4/b6_precision.json`). Largest complex64 error vs the complex128 reference: 1.1e-07.
 
-| Qubits | complex64 (ms/gate) | complex128 (ms/gate) | Ratio |
-|---|---|---|---|
-| 20 | 0.078 | 0.284 | 3.64× |
-| 22 | 0.281 | 1.1 | 3.85× |
-| 24 | 1.1 | 4.3 | 3.88× |
-| 26 | 4.5 | 9.2 | 2.04× |
+complex128 time ÷ complex64 time, median of 5 rounds (`bench/results/tesla-t4/b6_recheck.json`):
+
+| Qubits | copy | X | Rz | H | H complex64 (ms) | H complex128 (ms) |
+|---|---|---|---|---|---|---|
+| 20 | 1.97× | 2.06× | 1.99× | 2.09× | 0.070 | 0.147 |
+| 22 | 2.01× | 2.04× | 2.03× | 2.03× | 0.283 | 0.575 |
+| 24 | 1.99× | 2.04× | 2.05× | 2.01× | 1.1 | 2.3 |
+| 26 | 2.01× | 2.02× | 2.05× | 2.02× | 4.6 | 9.2 |
 
 Same circuits on other simulators, single precision, every engine returns the same ⟨Z⟩ value, full state simulated, median of 7 runs, times in ms (B7, `bench/results/tesla-t4/b7_compare_*.json`; engines run: aer-cpu, aer-cpu-nofusion, aer-gpu, aer-gpu-nofusion, custatevec, qsim, qsim-fused):
 

@@ -112,11 +112,25 @@ def section_precision(r: Results) -> list[str]:
     b6 = r.get("b6_precision")
     if not b6:
         return []
+    err = max(x["complex64_max_abs_error"] for x in b6["accuracy"])
+    head = (f"Precision (B6, {r.rel('b6_precision')}). Largest complex64 error vs the "
+            f"complex128 reference: {err:.1e}.")
+    recheck = r.get("b6_recheck")
+    if recheck:  # isolated timing with clock logging supersedes b6_precision's single H timing
+        by = {(x["n"], x["op"]): x for x in recheck["summary"]}
+        sizes = sorted({n for n, _ in by})
+        rows = [[str(n), *(f"{by[(n, op)]['ratio_128_over_64']:.2f}×"
+                           for op in ("copy", "x", "rz", "h")),
+                 _ms(by[(n, "h")]["complex64_ms_median"]),
+                 _ms(by[(n, "h")]["complex128_ms_median"])] for n in sizes]
+        rounds = recheck["settings"]["rounds"]
+        return [head, "", f"complex128 time ÷ complex64 time, median of {rounds} rounds "
+                f"({r.rel('b6_recheck')}):", "",
+                *_table(["Qubits", "copy", "X", "Rz", "H", "H complex64 (ms)",
+                         "H complex128 (ms)"], rows)]
     rows = [[str(x["n"]), _ms(x["complex64_ms_per_gate"]), _ms(x["complex128_ms_per_gate"]),
              f"{x['ratio_128_over_64']:.2f}×"] for x in b6["speed_h_gate"]]
-    err = max(x["complex64_max_abs_error"] for x in b6["accuracy"])
-    return [f"Precision (B6, {r.rel('b6_precision')}). Largest complex64 error vs the "
-            f"complex128 reference: {err:.1e}.", "",
+    return [head, "",
             *_table(["Qubits", "complex64 (ms/gate)", "complex128 (ms/gate)", "Ratio"], rows)]
 
 

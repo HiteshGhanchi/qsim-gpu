@@ -37,8 +37,9 @@ a measurement (worst error 5.5e-7).
 2. Gate fusion. The first version was slower despite fewer passes, because of register spills.
    With one compiled kernel per matrix size, fusing up to 2–3 qubits ran the QFT 1.92× and a
    random circuit 1.75× faster than the general-kernel baseline on the T4 (24 qubits).
-3. Precision: complex128 costs one qubit of capacity and more than the 2× byte ratio in time
-   (laptop 2.5–2.8×; T4 3.6–3.9× at 20–24 qubits but 2.0× at 26, still to be re-checked).
+3. Precision: complex128 costs one qubit of capacity. On the T4 it costs its extra bytes, about 2×
+   per operation (1.97–2.09×, re-checked; an earlier 3.6–3.9× did not reproduce). On the laptop the
+   H gate is 2.7–3.1× because its FP64 arithmetic is slow.
 
 **Fair comparison** (T4, same circuits, single precision, same returned value, full state on every
 engine): from 20 qubits up qsim was 1.3–2.2× faster than cuStateVec driven through its general

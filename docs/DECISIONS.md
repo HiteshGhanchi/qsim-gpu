@@ -352,7 +352,7 @@ from it.
 - **Comparison:** qsim faster than cuStateVec's general per-gate API from 20 qubits (1.3–2.2×), slower at 18;
   faster than Aer GPU from 20 qubits (2.2–7.0×). Engines agree on ⟨Z0⟩ within 2.2e-7.
 - **Open anomaly:** complex128/complex64 time ratio is 3.6–3.9 at 20–24 qubits but 2.0 at 26. The power-cap
-  flag (0x4) was set during this benchmark. Not explained yet; to re-run in isolation.
+  flag (0x4) was set during this benchmark. Closed on 2026-12-03: an isolated re-run did not reproduce it (see the B6 re-check section).
 - **Tooling fix:** the Aer-GPU environment has no CuPy, so its results were filed under `cpu-only`. The folder
   name now falls back to the `nvidia-smi` GPU name, and the two files were moved to `tesla-t4/`
   (their recorded environment shows Tesla T4).
@@ -519,3 +519,36 @@ from it.
   8 Ha energy summed over 118 terms) swamps forward-difference gradients. `bench/run_vqe.py` therefore uses
   complex128 on the GPU by default. H₂ (about 1 Ha, 15 terms) still converges in complex64.
   Analytic (parameter-shift) gradients would be the other fix; that goes on the Later list.
+
+## B6 re-check: complex128 cost on the T4 (2026-12-03)
+
+- **Why re-check.** The first T4 run (`bench/results/tesla-t4/b6_precision.json`, commit `85221cd`) ran at the
+  end of the full suite, with the power-cap flag set and the GPU at 76 °C at the start. It timed only the H
+  gate, once per size, complex64 first. complex128/complex64 came out at 3.64 / 3.85 / 3.88 for 20 / 22 / 24
+  qubits, but 2.04 at 26. Its complex64 times and its 26-qubit complex128 time match the new run; only
+  complex128 at 20–24 qubits was slow.
+- **Method.** `bench/run_b6_recheck.py` (commit `52bc6da`) times copy, X, Rz (one complex multiply per
+  amplitude) and H (a 2×2 matrix per pair) in both precisions. It runs 5 rounds, alternating which dtype goes
+  first, with a 10 s warm-up. Each timing runs enough passes to last several 100 ms `nvidia-smi` sample
+  periods, and clocks, power and throttle reasons are recorded for every timing.
+- **Result, T4** (`bench/results/tesla-t4/b6_recheck.json`; Kaggle T4, driver 580.178.04, CUDA runtime 13.0,
+  64 MiB copy check 227 GB/s, not marked suspect). complex128/complex64 is 1.97–2.09 for every operation at
+  every size from 20 to 26 qubits. H gives 2.09 / 2.03 / 2.01 / 2.02. Both precisions run at about
+  230–245 GB/s. The memory clock stayed at 5000 MHz in every timing, and complex128 H ran at 1380–1575 MHz
+  SM clock. The power-cap flag was set in 195 of 200 timings, yet the ratio stayed at 2.0.
+- **Conclusion, T4.** complex128 costs exactly its extra bytes. The H gate stays memory-bound in double
+  precision. The 3.6–3.9× from the first run did not reproduce. Its cause can't be determined after the fact.
+  A transient GPU state during that long run is the most likely explanation, but that is not proven, so
+  the figure should no longer be quoted.
+- **Result, laptop** (`bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b6_recheck.json`, RTX 3050 Laptop).
+  copy, X and Rz are 1.90–1.99×. H is 2.73–3.10×, so FP64 arithmetic limits H on this GPU. The slowest laptop
+  H timings (n = 20, complex128, about 1.72 ms instead of about 0.29 ms in 4 of 10 timings) coincided with
+  the memory clock dropping from 5485 to 779 MHz. Treat the laptop H figure as rough until it is re-run on a
+  stable clock.
+- **Status of the anomaly.** The open anomaly from the W1 result section is closed. It did not reproduce in an
+  isolated run.
+- **Claims superseded.** "Double precision costs more than its bytes on both GPUs" is no longer true. It holds
+  for the laptop H gate only. This section supersedes the B6 statements in the Phase 7.3 section ("2.00–2.01,
+  no more than its extra memory traffic"), the B6 row of the 2026-11-27 table, and the W1 anomaly note.
+- **Decision unchanged.** complex64 stays the default. Its error (about 1e-7) and its extra qubit of capacity
+  are unaffected by this re-check.
