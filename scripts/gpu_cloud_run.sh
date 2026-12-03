@@ -27,6 +27,15 @@ fi
 log "install qsim-gpu"
 pip install -q -e ".[dev,compare]" || exit 1
 
+if [ -n "${QSIM_ONLY_BENCH:-}" ]; then
+  log "single benchmark: python -m ${QSIM_ONLY_BENCH}"
+  read -r -a bench_args <<< "${QSIM_ONLY_BENCH}"  # module plus its arguments, no globbing
+  python -m "${bench_args[@]}" 2>&1 | tee bench_log.txt
+  status=${PIPESTATUS[0]}
+  zip -qr results.zip bench/results bench_log.txt || echo "zip failed"
+  exit "$status"
+fi
+
 log "tests (CPU + GPU)"
 python -m pytest -q -rs 2>&1 | tee test_log.txt
 
