@@ -23,6 +23,12 @@ runs the same workload as <code>scripts/compare_pyodide.py</code>, times the Num
 const WHEEL = "dist/qsim_gpu-0.2.0-py3-none-any.whl";
 const status = document.getElementById("status");
 async function main() {
+  if (location.protocol === "file:") {
+    // Browsers refuse fetch() from file:// pages, so micropip cannot load the wheel.
+    throw new Error("This page was opened as a file. Serve the folder over HTTP instead: "
+      + "python3 -m http.server 8765 --directory web/pyodide-check, then open "
+      + "http://localhost:8765/");
+  }
   const t0 = performance.now();
   const pyodide = await loadPyodide();
   await pyodide.loadPackage(["numpy", "micropip"]);
