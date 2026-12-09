@@ -16,6 +16,16 @@ from qsimgpu import NumpyBackend, QasmError, QasmExportError, from_qasm2, to_qas
 
 MAX_QUBITS = 16
 FULL_PROBABILITIES_UP_TO = 10
+# A program may expand to at most this many gate applications in the browser. Nested gate
+# definitions can ask for billions from a few lines, and Pyodide is several times slower.
+MAX_GATES = 20_000
+
+
+def _fail(e: Exception) -> str:
+    """Any error becomes a message for the page; nothing is allowed to escape into JavaScript."""
+    known = (QasmError, QasmExportError, ValueError, KeyError, TypeError)
+    text = str(e) if isinstance(e, known) else f"unexpected {type(e).__name__}: {e}"
+    return json.dumps({"ok": False, "error": text})
 
 
 def info() -> str:
@@ -37,24 +47,24 @@ def run(spec_json: str) -> str:
                                  rng=int(spec.get("seed", 0)))
         trace["elapsed_ms"] = (time.perf_counter() - t0) * 1e3
         return json.dumps({"ok": True, "trace": trace})
-    except (ValueError, KeyError, TypeError) as e:
-        return json.dumps({"ok": False, "error": str(e)})
+    except Exception as e:
+        return _fail(e)
 
 
 def export_qasm(circuit_json: str) -> str:
     try:
         circuit = views.circuit_from_dict(json.loads(circuit_json))
         return json.dumps({"ok": True, "text": to_qasm2(circuit)})
-    except (QasmExportError, ValueError, KeyError) as e:
-        return json.dumps({"ok": False, "error": str(e)})
+    except Exception as e:
+        return _fail(e)
 
 
 def import_qasm(text: str) -> str:
     try:
-        circuit = from_qasm2(text)
+        circuit = from_qasm2(text, max_gates=MAX_GATES)
         if circuit.n_qubits > MAX_QUBITS:
             return json.dumps({"ok": False, "error": f"this circuit has {circuit.n_qubits} qubits; "
                                f"the playground stops at {MAX_QUBITS}"})
         return json.dumps({"ok": True, "circuit": views.circuit_to_dict(circuit)})
-    except (QasmError, ValueError) as e:
-        return json.dumps({"ok": False, "error": str(e)})
+    except Exception as e:
+        return _fail(e)

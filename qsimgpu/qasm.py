@@ -90,6 +90,8 @@ def tokenize(text: str) -> list[Tok]:
 
 # --- expressions ---------------------------------------------------------------------------
 
+DEFAULT_MAX_GATES = 1_000_000  # expansion steps one program may cost before it is refused
+
 Expr = Callable[[dict[str, float]], float]
 _FUNCS: dict[str, Callable[[float], float]] = {
     "sin": math.sin, "cos": math.cos, "tan": math.tan, "exp": math.exp, "ln": math.log,
@@ -181,8 +183,18 @@ def _builtin(name: str, p: list[float], q: list[int]) -> list[Gate]:
 
 # --- parser ------------------------------------------------------------------------------------
 
+def _real(x: object, tok: Tok) -> float:
+    """An expression value must be a finite real number (Python powers can give complex ones)."""
+    if isinstance(x, complex) or not isinstance(x, int | float) or not math.isfinite(x):
+        raise QasmError("the expression is not a finite real number", tok.line, tok.col)
+    return float(x)
+
+
 class _Parser:
-    def __init__(self, text: str, library: bool = True) -> None:
+    def __init__(self, text: str, library: bool = True,
+                 max_gates: int = DEFAULT_MAX_GATES) -> None:
+        self.max_gates = max_gates
+        self.steps = 0
         self.defs: dict[str, GateDef] = {}
         if library:
             lib = _Parser("OPENQASM 2.0;\n" + _LIBRARY, library=False)
@@ -256,9 +268,17 @@ class _Parser:
 
     def power(self, names: Sequence[str]) -> Expr:
         base = self.atom(names)
+        op = self.tok
         if self.accept("^"):
             exp = self.unary(names)
-            return lambda e: base(e) ** exp(e)
+
+            def power(e: dict[str, float]) -> float:
+                b, x = base(e), exp(e)
+                try:
+                    return _real(b ** x, op)
+                except (OverflowError, ZeroDivisionError):
+                    raise QasmError("the power is out of range", op.line, op.col) from None
+            return power
         return base
 
     def unary(self, names: Sequence[str]) -> Expr:
@@ -284,7 +304,14 @@ class _Parser:
                 arg = self.expr(names)
                 self.take(")")
                 fn = _FUNCS[t.text]
-                return lambda e: fn(arg(e))
+
+                def call(e: dict[str, float]) -> float:
+                    a = arg(e)
+                    try:
+                        return _real(fn(a), t)
+                    except (ValueError, OverflowError):
+                        raise QasmError(f"{t.text}({a:g}) is out of range", t.line, t.col) from None
+                return call
             if t.text in names:
                 name = t.text
                 return lambda e: e[name]
@@ -435,12 +462,20 @@ class _Parser:
             for qubits in self.broadcast(args, t):
                 if len(set(qubits)) != len(qubits):
                     raise self.error(f"{t.text}: the same qubit is used twice", t)
-                self.emit(self.expand(t.text, params, qubits, t), cond, t)
+                try:
+                    gates = self.expand(t.text, params, qubits, t)
+                except QasmError:
+                    raise
+                except ValueError as exc:  # e.g. a gate parameter that is not finite
+                    raise self.error(str(exc), t) from None
+                self.emit(gates, cond, t)
         else:
             raise self.error(f"unexpected {t.text or 'end of file'!r}")
 
     def gate_definition(self) -> None:
         name = self.take(kind="id")
+        if name.text in _BUILTIN_ARITY or name.text in self.defs:
+            raise self.error(f"gate {name.text!r} is already defined", name)
         params: list[str] = []
         if self.accept("("):
             if not self.accept(")"):
@@ -456,7 +491,7 @@ class _Parser:
         while not self.accept("}"):
             t = self.tok
             if self.accept("barrier"):
-                while self.tok.text != ";":
+                while self.tok.text != ";" and self.tok.kind != "eof":
                     self.i += 1
                 self.take(";")
                 continue
@@ -475,6 +510,10 @@ class _Parser:
         self.defs[name.text] = d
 
     def expand(self, name: str, params: list[float], qubits: list[int], tok: Tok) -> list[Gate]:
+        self.steps += 1
+        if self.steps > self.max_gates:
+            raise self.error(f"the program expands to more than {self.max_gates} gate "
+                             "applications", tok)
         if name in self.defs:
             d = self.defs[name]
             if (len(params), len(qubits)) != (len(d.params), len(d.args)):
@@ -495,9 +534,16 @@ class _Parser:
         return _builtin(name, params, qubits)
 
 
-def from_qasm2(text: str) -> Circuit:
-    """Parse an OpenQASM 2.0 program into a Circuit (raises QasmError with line and column)."""
-    return _Parser(text).parse()
+def from_qasm2(text: str, max_gates: int = DEFAULT_MAX_GATES) -> Circuit:
+    """Parse an OpenQASM 2.0 program into a Circuit (raises QasmError with line and column).
+
+    `max_gates` bounds the work: nested gate definitions can expand to billions of gates from a
+    few lines, so a program that would apply more than this many gates is refused.
+    """
+    try:
+        return _Parser(text, max_gates=max_gates).parse()
+    except RecursionError:
+        raise QasmError("expressions or definitions are nested too deeply", 1, 1) from None
 
 
 # --- export ---------------------------------------------------------------------------------------
