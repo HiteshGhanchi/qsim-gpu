@@ -37,12 +37,21 @@ dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6", "mypy>=1.10", "scipy>=1.13", "
 compare = ["qiskit>=1.0", "qiskit-aer>=0.15"]
 chem = ["pyscf>=2.6", "openfermion>=1.6"]
 
-[tool.setuptools.packages.find]
-include = ["qsimgpu*"]
+# The Hamiltonian files stay in the top-level data/ folder of the repository (the scripts that
+# generate them write there) and are installed as the package qsimgpu.data.
+[tool.setuptools]
+packages = [
+    "qsimgpu", "qsimgpu.algorithms", "qsimgpu.backends", "qsimgpu.interop",
+    "qsimgpu.kernels", "qsimgpu.passes", "qsimgpu.data",
+]
+
+[tool.setuptools.package-dir]
+"qsimgpu.data" = "data"
 
 [tool.setuptools.package-data]
 "qsimgpu" = ["py.typed"]
 "qsimgpu.kernels" = ["*.cu", "*.cuh"]
+"qsimgpu.data" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

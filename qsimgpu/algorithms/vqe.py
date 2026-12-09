@@ -37,7 +37,24 @@ from qsimgpu.algorithms import fermion
 from qsimgpu.backends.base import Backend
 from qsimgpu.circuit import Circuit
 
-DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "h2_hamiltonians.json"
+
+def bundled_data_file(name: str) -> Path:
+    """Path of a Hamiltonian file that ships with qsimgpu ("h2_hamiltonians.json", ...).
+
+    In an installed package the files live in `qsimgpu/data/`; in a source checkout they are in
+    the top-level `data/` folder.
+    """
+    try:
+        from importlib.resources import files
+        path = Path(str(files("qsimgpu.data").joinpath(name)))
+        if path.is_file():
+            return path
+    except ModuleNotFoundError:
+        pass
+    return Path(__file__).resolve().parents[2] / "data" / name
+
+
+DATA_FILE = bundled_data_file("h2_hamiltonians.json")
 Terms = list[tuple[float, str]]
 
 _P1 = {
@@ -194,6 +211,7 @@ class VQEPoint:
     evaluations: int
     iterations: int = 0
     seconds: float = 0.0
+    converged: bool = True  # the optimiser said it met its tolerances
 
     @property
     def error(self) -> float:
@@ -204,6 +222,10 @@ class VQEPoint:
 class VQEScan:
     stage: str
     points: list[VQEPoint] = field(default_factory=list)
+
+    @property
+    def all_converged(self) -> bool:
+        return all(p.converged for p in self.points)
 
 
 Ansatz = Callable[[Sequence[float]], Circuit]
@@ -219,10 +241,13 @@ def energy_function(backend: Backend, terms: Terms,
 
 
 def minimise(energy: Callable[[NDArray[Any]], float], theta0: NDArray[Any],
-             fd_step: float = 1e-5) -> tuple[NDArray[Any], float, int, int]:
+             fd_step: float = 1e-5,
+             maxiter: int = 500) -> tuple[NDArray[Any], float, int, int, bool]:
     """L-BFGS-B with finite-difference gradients.
 
-    Returns (theta, energy, number of energy evaluations, number of optimiser iterations).
+    Returns (theta, energy, evaluations, iterations, converged). `converged` is the optimiser's own
+    success flag: False means it stopped early (iteration limit, or a line search that failed), so
+    the energy may be above the minimum.
     """
     try:
         from scipy.optimize import minimize
@@ -230,8 +255,8 @@ def minimise(energy: Callable[[NDArray[Any]], float], theta0: NDArray[Any],
         raise ImportError("VQE's optimiser needs scipy: pip install 'qsim-gpu[vqe]'") from exc
 
     res = minimize(energy, theta0, method="L-BFGS-B",
-                   options={"eps": fd_step, "ftol": 1e-12, "gtol": 1e-8, "maxiter": 500})
-    return np.asarray(res.x), float(res.fun), int(res.nfev), int(res.nit)
+                   options={"eps": fd_step, "ftol": 1e-12, "gtol": 1e-8, "maxiter": maxiter})
+    return np.asarray(res.x), float(res.fun), int(res.nfev), int(res.nit), bool(res.success)
 
 
 def run_scan(make_backend: Callable[[int], Backend], stage: str = "4q",
@@ -250,9 +275,10 @@ def run_scan(make_backend: Callable[[int], Backend], stage: str = "4q",
     for p in data:
         terms = p[key]
         exact = exact_ground_energy(terms, n_electrons=2 if stage == "4q" else None)
-        theta, e, nfev, nit = minimise(energy_function(backend, terms, ansatz), theta, fd_step)
+        theta, e, nfev, nit, ok = minimise(energy_function(backend, terms, ansatz), theta, fd_step)
         scan.points.append(VQEPoint(p["bond_length_angstrom"], e, exact, p["fci_energy"],
-                                    p["hf_energy"], [float(t) for t in theta], nfev, nit))
+                                    p["hf_energy"], [float(t) for t in theta], nfev, nit,
+                                    converged=ok))
     return scan
 
 
@@ -277,9 +303,10 @@ def run_molecule_scan(make_backend: Callable[[int], Backend], data: MoleculeData
     for p in data.points:
         t0 = time.perf_counter()
         exact = exact_ground_energy(p["terms"], n_electrons=ne)
-        theta, e, nfev, nit = minimise(energy_function(backend, p["terms"], ansatz), theta, fd_step)
+        theta, e, nfev, nit, ok = minimise(energy_function(backend, p["terms"], ansatz), theta,
+                                           fd_step)
         scan.points.append(VQEPoint(p["bond_length_angstrom"], e, exact,
                                     float(p.get("fci_energy", float("nan"))), p["hf_energy"],
                                     [float(t) for t in theta], nfev, nit,
-                                    time.perf_counter() - t0))
+                                    time.perf_counter() - t0, converged=ok))
     return scan

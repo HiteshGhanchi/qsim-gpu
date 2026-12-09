@@ -16,7 +16,8 @@ import zipfile
 from pathlib import Path
 
 REQUIRED = ["qsimgpu/py.typed", "qsimgpu/kernels/gates.cu", "qsimgpu/kernels/measure.cu",
-            "qsimgpu/kernels/expect.cu", "qsimgpu/kernels/common.cuh"]
+            "qsimgpu/kernels/expect.cu", "qsimgpu/kernels/common.cuh",
+            "qsimgpu/data/h2_hamiltonians.json", "qsimgpu/data/lih_hamiltonians.json"]
 SMOKE = """
 import qsimgpu, numpy as np
 c = qsimgpu.Circuit(2).h(0).cx(0, 1)
@@ -24,6 +25,14 @@ b = qsimgpu.NumpyBackend(2)
 b.run(c)
 assert np.allclose(b.statevector(), [2**-0.5, 0, 0, 2**-0.5]), b.statevector()
 print("qsimgpu", qsimgpu.__version__, "installed from wheel: Bell state OK")
+from qsimgpu.algorithms import vqe
+h2 = vqe.load_h2_data()
+assert len(h2) == 45, len(h2)
+e0 = vqe.exact_ground_energy(h2[0]["terms_4q"], n_electrons=2)
+assert e0 == e0 and e0 < 0, e0
+lih = vqe.load_hamiltonians(vqe.bundled_data_file("lih_hamiltonians.json"))
+assert lih.n_qubits == 6, lih.n_qubits
+print("bundled Hamiltonian files load: H2 and LiH OK")
 """
 
 
