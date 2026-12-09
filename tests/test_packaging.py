@@ -36,3 +36,14 @@ def test_typed_marker_and_kernels_are_package_data() -> None:
     assert files("qsimgpu").joinpath("py.typed").is_file()
     names = {p.name for p in files("qsimgpu.kernels").iterdir()}
     assert {"gates.cu", "measure.cu", "expect.cu", "common.cuh"} <= names
+
+
+def test_every_subpackage_is_listed_for_the_wheel() -> None:
+    """pyproject lists packages by hand (the data folder is mapped in): a new one must be added."""
+    meta = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    listed = set(meta["tool"]["setuptools"]["packages"])
+    found = {".".join(p.relative_to(ROOT).parent.parts)
+             for p in (ROOT / "qsimgpu").rglob("__init__.py")}
+    assert found <= listed, f"missing from [tool.setuptools] packages: {sorted(found - listed)}"
+    assert "qsimgpu.data" in listed and meta["tool"]["setuptools"]["package-dir"] == {
+        "qsimgpu.data": "data"}
