@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -24,13 +25,17 @@ ENGINES = ["aer-cpu", "aer-cpu-nofusion", "aer-gpu", "aer-gpu-nofusion", "custat
            "qsim-fused"]
 
 
-def load(gpu: str, name: str) -> dict[str, Any] | None:
+def load(gpu: str, name: str, allow_suspect: bool = False) -> dict[str, Any] | None:
     path = RESULTS / GPUS[gpu] / f"{name}.json"
     if not path.exists():
         return None
     data: dict[str, Any] = json.loads(path.read_text())
-    if data.get("suspect"):
+    # Same rule as bench/report.py: an explicit flag, else a driver warning in the environment.
+    gpu_env = data.get("environment", {}).get("gpu", {})
+    suspect = data.get("suspect", "warning" in gpu_env)
+    if suspect and not allow_suspect:
         sys.exit(f"{path} is marked suspect; refusing to publish it")
+    data["_suspect_warning"] = gpu_env.get("warning") if suspect else None
     data["_source"] = f"bench/results/{GPUS[gpu]}/{name}.json"
     return data
 
@@ -92,9 +97,12 @@ def fusion(gpu: str) -> dict[str, Any]:
         {"circuit": r["circuit"], "variant": r["variant"], "passes": r["passes"],
          "ms": r["timing"]["median_ms"], "speedup": r["speedup_vs_unfused_general"]}
         for r in b5["rows"]]}
-    v1 = load(gpu, "b5_fusion_v1_untemplated")
+    # The "before" run was taken while the laptop GPU's clocks were faulty, so the site shows it
+    # only as within-run ratios and says why (see docs/DECISIONS.md).
+    v1 = load(gpu, "b5_fusion_v1_untemplated", allow_suspect=True)
     if v1:
         out["v1_source"] = v1["_source"]
+        out["v1_warning"] = v1["_suspect_warning"]
         out["v1_rows"] = [{"circuit": r["circuit"], "variant": r["variant"], "passes": r["passes"],
                            "ms": r["timing"]["median_ms"],
                            "speedup": r["speedup_vs_unfused_general"]} for r in v1["rows"]]
@@ -210,8 +218,14 @@ def build_results() -> dict[str, Any]:
     vqe["lih_c64_failed"] = {
         "source": f"bench/results/{GPUS['laptop']}/{failed_name}.json",
         "max_abs_error_vs_exact": failed["max_abs_error_vs_exact"]}
-    return {"schema": 1, "gpus": gpus, "vqe": vqe, "browser": browser(),
-            "headlines": headlines(gpus["t4"])}
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    package = {"name": project["name"], "version": project["version"],
+               "requires_python": project["requires-python"],
+               "license": project.get("license", {}).get("text") if isinstance(
+                   project.get("license"), dict) else project.get("license")}
+    return {"schema": 1, "package": package, "gpus": gpus, "vqe": vqe, "browser": browser(),
+            "headlines": headlines(gpus["t4"]),
+            "chemical_accuracy_Ha": 1.6e-3}
 
 
 # ---------------------------------------------------------------- presets, built with qsimgpu

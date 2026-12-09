@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>qsim-gpu: where does a GPU quantum simulator spend its time?</title>
+<meta name="description" content="A from-scratch GPU quantum circuit simulator, measured against the memory-bandwidth limit, with a playground that runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23131a24'/%3E%3Crect x='3' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='3' y='11' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='11' width='6' height='6' fill='%23f2b134'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("qsim-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* Browsers refuse to load scripts, data and Pyodide from file:// pages, so say so instead of showing a broken page. */
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<main style="max-width:42rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif">'
+      + '<h1 style="font-size:1.6rem">Open this site over HTTP</h1>'
+      + '<p>This page was opened as a file. Browsers block scripts, data files and WebAssembly on <code>file://</code> pages, '
+      + 'so the charts and the playground cannot work from here.</p>'
+      + '<p>From the repository root run:</p>'
+      + '<pre style="background:#8882;padding:.8rem;overflow:auto">scripts/build_site.sh\npython3 -m http.server 8765 --directory web/site</pre>'
+      + '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a>.</p></main>';
+  });
+}
+</script>
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="./" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="2" y="11" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="11" width="7" height="7" style="fill:var(--accent)"/></svg>qsim-gpu</a>
+  <div class="search" data-search role="search" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5" stroke-linecap="round"/></svg>
+    <input type="search" aria-label="Search pages and sections" placeholder="Search" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="search-list" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="results/">Results</a>
+    <a href="learn/">Learn</a>
+    <a href="playground/" class="pill">Playground</a>
+    <a href="https://github.com/HiteshGhanchi/qsim-gpu" aria-label="qsim-gpu on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="wrap">
+<section class="hero" aria-labelledby="top">
+ <div class="hero-grid">
+  <div>
+   <h1 id="top">Where does a GPU quantum simulator spend its time?</h1>
+   <p class="lead">qsim-gpu is a statevector simulator written from scratch: Python on top, hand-written CUDA kernels underneath.
+   Its question is how close a gate can get to the memory-bandwidth limit of the GPU. Every speed claim here is a stored measurement.</p>
+   <ul class="badges" id="badges" aria-label="Project facts">
+     <li><b>license</b><span>MIT</span></li>
+     <li><b>backends</b><span>NumPy · CUDA</span></li>
+     <li><b>PyPI</b><span>not yet</span></li>
+   </ul>
+   <p class="docs-pair"><a href="results/">Results</a><a href="playground/">Playground</a><a href="learn/">Learn</a></p>
+   <div class="btn-row" style="margin-block-end:1.5rem">
+     <a class="btn btn-primary" href="playground/">Try it in your browser</a>
+     <a class="btn" href="https://github.com/HiteshGhanchi/qsim-gpu">Source on GitHub</a>
+   </div>
+   <div id="install">
+    <p class="fine" style="margin-block-end:.4rem">Not on PyPI yet, so install from the repository. The core needs only NumPy.</p>
+    <div class="install"><pre><code id="install-cmd">pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"</code></pre>
+     <button type="button" class="btn btn-sm copy" data-copy="install-cmd">Copy</button></div>
+    <p class="fine">For the GPU backend and VQE add extras, choosing <code>gpu-cuda12</code> or <code>gpu-cuda13</code> to match the CUDA version <code>nvidia-smi</code> shows:</p>
+    <div class="install"><pre><code id="install-gpu">pip install "qsim-gpu[gpu-cuda12,vqe] @ git+https://github.com/HiteshGhanchi/qsim-gpu"</code></pre>
+     <button type="button" class="btn btn-sm copy" data-copy="install-gpu">Copy</button></div>
+   </div>
+  </div>
+  <div id="hero-chart" aria-live="polite">
+    <div class="fig"><p class="loading" id="hero-loading">Loading the measurements…</p></div>
+    <noscript><p class="callout">The chart needs JavaScript. The same numbers are in
+     <a href="data/results.json">data/results.json</a> and in the README of the repository.</p></noscript>
+  </div>
+ </div>
+</section>
+
+<section class="prose" aria-labelledby="shows" style="margin-block-start:2rem">
+ <h2 id="shows" style="margin-block-start:1.5rem">What the measurements show</h2>
+ <p class="muted">All figures are from a 16 GB Tesla T4 unless a line says otherwise, and each names its stored file.</p>
+ <ul class="facts" id="facts"><li class="muted">Loading…</li></ul>
+ <p><a href="results/">Read the full study with every chart and table</a>.</p>
+</section>
+
+<section class="prose" aria-labelledby="try">
+ <h2 id="try">Run a circuit yourself</h2>
+ <p>The playground runs qsim-gpu's NumPy reference backend inside your browser, with no server. Build a circuit gate by gate,
+ step through it, and watch the probabilities and the Bloch vector of every qubit change. Presets (Bell pair, GHZ, interference,
+ Grover, QFT, teleportation) each come with a plain-words explanation. OpenQASM 2 can be pasted in or exported.</p>
+ <p class="fine">Python and NumPy are downloaded from this site the first time, and only when you press the button there. It does not run the GPU kernels.</p>
+ <p><a class="btn btn-primary" href="playground/">Open the playground</a>
+ <a class="btn" href="learn/" style="margin-inline-start:.5rem">New to quantum? Start with Learn</a></p>
+</section>
+
+<section class="prose" aria-labelledby="checked">
+ <h2 id="checked">How it is checked</h2>
+ <ul class="marks">
+  <li>The NumPy backend applies every gate with one general tensor contraction. It matches Qiskit Aer exactly on random circuits (no reordering or phase fixes), and the GPU backend matches the NumPy backend on random circuits.</li>
+  <li>Every gate on the GPU is compared with its explicit matrix for small sizes. The norm stays 1 and a circuit followed by its inverse returns the start.</li>
+  <li>The single-precision tolerance came from a measurement, not a guess. Benchmarks record the GPU, driver, CUDA and library versions, and runs on an unhealthy GPU are refused.</li>
+ </ul>
+</section>
+
+<section class="limits" id="limits" aria-labelledby="limits-h" style="margin-block:2.5rem">
+ <h2 id="limits-h">What this does not show</h2>
+ <ul>
+  <li>qsim-gpu is not faster than Qiskit Aer or cuStateVec on every case. At small sizes cuStateVec was faster in the stored runs.</li>
+  <li>The comparison covers two GPUs, two circuit families (QFT and random circuits) and cuStateVec's general per-gate API only. It is not a ranking of simulators.</li>
+  <li>This is a simulator. It shows no quantum speedup, and the Grover and Shor circuits are demonstrations.</li>
+  <li>Shor's arithmetic is hard-coded for N = 15. The LiH active space is small, and single-precision VQE does not work for it.</li>
+  <li>The playground runs the NumPy backend in your browser, not the GPU. Browser timings exist only for Chromium-based engines; Firefox is unmeasured.</li>
+  <li>The package is not on PyPI yet.</li>
+ </ul>
+</section>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>qsim-gpu is MIT licensed. This site sets no cookies and loads nothing from other sites; your theme choice is kept in this browser's local storage.</p>
+  <ul>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu">Source</a></li>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/README.md">README</a></li>
+    <li><a href="results/#method">How results were measured</a></li>
+  </ul>
+</div></footer>
+<script type="module" src="assets/shell.js"></script>
+<script type="module" src="assets/landing.js"></script>
+</body>
+</html>

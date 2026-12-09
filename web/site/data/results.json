@@ -55,6 +55,7 @@
    ]
   }
  ],
+ "chemical_accuracy_Ha": 0.0016,
  "gpus": {
   "laptop": {
    "bandwidth": {
@@ -946,7 +947,8 @@
       "variant": "fused m=5"
      }
     ],
-    "v1_source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b5_fusion_v1_untemplated.json"
+    "v1_source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b5_fusion_v1_untemplated.json",
+    "v1_warning": "driver reports 'System is not in ready state' for clocks; bandwidth numbers from this run are not representative"
    },
    "machine": {
     "compute_capability": "8.6",
@@ -2505,6 +2507,12 @@
    "bench/results/tesla-t4/b5_fusion.json",
    "bench/results/tesla-t4/b8_scale_complex64.json"
   ]
+ },
+ "package": {
+  "license": "MIT",
+  "name": "qsim-gpu",
+  "requires_python": ">=3.12",
+  "version": "0.3.0"
  },
  "schema": 1,
  "vqe": {

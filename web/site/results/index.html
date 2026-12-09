@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Results: qsim-gpu benchmark study</title>
+<meta name="description" content="Bandwidth, scaling, specialised kernels, fusion, precision, a simulator comparison, the scale limit and VQE, with GPU, driver and source file for every chart.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23131a24'/%3E%3Crect x='3' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='3' y='11' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='11' width='6' height='6' fill='%23f2b134'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("qsim-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* Browsers refuse to load scripts, data and Pyodide from file:// pages, so say so instead of showing a broken page. */
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<main style="max-width:42rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif">'
+      + '<h1 style="font-size:1.6rem">Open this site over HTTP</h1>'
+      + '<p>This page was opened as a file. Browsers block scripts, data files and WebAssembly on <code>file://</code> pages, '
+      + 'so the charts and the playground cannot work from here.</p>'
+      + '<p>From the repository root run:</p>'
+      + '<pre style="background:#8882;padding:.8rem;overflow:auto">scripts/build_site.sh\npython3 -m http.server 8765 --directory web/site</pre>'
+      + '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a>.</p></main>';
+  });
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="2" y="11" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="11" width="7" height="7" style="fill:var(--accent)"/></svg>qsim-gpu</a>
+  <div class="search" data-search role="search" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5" stroke-linecap="round"/></svg>
+    <input type="search" aria-label="Search pages and sections" placeholder="Search" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="search-list" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="../results/" aria-current="page">Results</a>
+    <a href="../learn/">Learn</a>
+    <a href="../playground/" class="pill">Playground</a>
+    <a href="https://github.com/HiteshGhanchi/qsim-gpu" aria-label="qsim-gpu on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="wrap page">
+<div class="read">
+<details class="toc" open><summary>On this page</summary><ol><li><a href="#method">How to read these results</a></li>
+<li><a href="#bandwidth">Bandwidth baseline</a></li>
+<li><a href="#scaling">Scaling with qubits</a></li>
+<li><a href="#specialised">Specialised kernels</a></li>
+<li><a href="#fusion">Gate fusion</a></li>
+<li><a href="#precision">Precision</a></li>
+<li><a href="#comparison">Simulator comparison</a></li>
+<li><a href="#scale">Scale limit</a></li>
+<li><a href="#vqe">VQE: H₂ and LiH</a></li>
+<li><a href="#browser">In the browser</a></li></ol></details>
+<article class="results">
+<h1>Results</h1>
+<p class="lead">The benchmark study behind the project, one question per section. Each chart names the GPU, driver and source file,
+and has a table with the same data under it.</p>
+<noscript><p class="callout">The charts and tables on this page are drawn by JavaScript from <a href="../data/results.json">data/results.json</a>.
+Without it, the stored files are in <a href="https://github.com/HiteshGhanchi/qsim-gpu/tree/main/bench/results">bench/results</a> on GitHub and summarised in the
+<a href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/README.md">README</a>.</p></noscript>
+
+<div class="controls" id="gpu-controls" hidden>
+ <div><span id="gpu-lbl" class="muted" style="font-size:.92rem">GPU shown in sections 2 to 8</span>
+ <div class="seg" role="radiogroup" aria-labelledby="gpu-lbl" id="gpu-seg"></div></div>
+</div>
+
+<section id="method" aria-labelledby="method-h">
+<h2 id="method-h">How to read these results</h2>
+
+<p>Every number below comes from a JSON file in <code>bench/results/</code>, copied or computed (ratios, ranges) by a script in the repository.
+No figure is typed into a page. Each file records the GPU, driver, CUDA and library versions, live clock readings and a bandwidth check:
+a 64 MiB copy that must reach a share of the card's published memory bandwidth, or the file is marked suspect and refused.</p>
+<p><strong>These were measured on those GPUs, not in your browser.</strong> The playground runs only the NumPy backend. Timings are medians of repeated runs.</p>
+<p class="finding" id="find-method"></p>
+<div class="figs" id="figs-method"></div>
+</section>
+
+<section id="bandwidth" aria-labelledby="bandwidth-h">
+<h2 id="bandwidth-h">Bandwidth baseline</h2>
+
+<p>A gate on a statevector reads every amplitude and writes it back, with a few multiplications in between. If that is all it does, its speed is set by how fast the GPU can move memory.
+The yardstick is a <em>copy kernel</em>: it reads and writes the same number of bytes and does no arithmetic. A gate that matches the copy speed is memory-bound.
+The copy kernel is a yardstick, not a strict ceiling, so ratios slightly above 100% are possible.</p>
+<p class="finding" id="find-bandwidth"></p>
+<div class="figs" id="figs-bandwidth"></div>
+</section>
+
+<section id="scaling" aria-labelledby="scaling-h">
+<h2 id="scaling-h">Scaling with qubits</h2>
+
+<p>One more qubit means twice as many amplitudes. Small states fit in the GPU's cache, and the time per gate is flat because the cost is launching the kernel.
+Once the state outgrows the cache, each added qubit doubles the time, which is what a memory-bound loop should do.</p>
+<p class="finding" id="find-scaling"></p>
+<div class="figs" id="figs-scaling"></div>
+</section>
+
+<section id="specialised" aria-labelledby="specialised-h">
+<h2 id="specialised-h">Specialised kernels</h2>
+
+<p>Gates come in families by how they touch memory. A phase gate only changes the amplitudes where its qubit is 1, so a kernel that skips the rest moves half the bytes.
+If the simulator is memory-bound, moving half the bytes should halve the time, and removing multiplications should change nothing. Both predictions are tested here.</p>
+<p class="finding" id="find-specialised"></p>
+<div class="figs" id="figs-specialised"></div>
+</section>
+
+<section id="fusion" aria-labelledby="fusion-h">
+<h2 id="fusion-h">Gate fusion</h2>
+
+<p>Fusion multiplies consecutive gates into one bigger matrix, so the state is streamed once instead of several times. A wider block saves more passes, but needs more arithmetic per amplitude.
+Speedups are against running every gate with the general kernel.</p>
+<p>The first version of the fusion kernel kept a per-thread array that did not fit in registers, so it spilled to slow memory. Compiling one kernel per matrix size fixed that, as the second chart shows.</p>
+<p class="finding" id="find-fusion"></p>
+<div class="figs" id="figs-fusion"></div>
+</section>
+
+<section id="precision" aria-labelledby="precision-h">
+<h2 id="precision-h">Precision</h2>
+
+<p>The simulator defaults to single precision (complex64, 8 bytes per amplitude). Double precision (complex128) doubles the bytes. If a gate is memory-bound, doubling the bytes should double the time.
+An earlier T4 run showed a much larger ratio. It did not reproduce in an isolated re-run with the clocks logged, so it is not used anywhere on this site.</p>
+<p class="finding" id="find-precision"></p>
+<div class="figs" id="figs-precision"></div>
+</section>
+
+<section id="comparison" aria-labelledby="comparison-h">
+<h2 id="comparison-h">Simulator comparison</h2>
+
+<p>The same circuits on qsim-gpu, Qiskit Aer (CPU and GPU) and NVIDIA cuStateVec, in single precision, with the full state simulated and one number returned: the expectation value of Z on qubit 0.
+Aer's qubit truncation is switched off so it cannot skip work. Aer is shown at the faster of its runs with and without gate fusion.</p>
+<div class="callout"><p><strong>Read this before comparing.</strong> It covers two GPUs and two circuit families (QFT and random circuits). cuStateVec is driven gate by gate through its general matrix call, not through its fused or circuit-level interfaces.
+It is not a ranking of simulators.</p></div>
+<p class="finding" id="find-comparison"></p>
+<div class="figs" id="figs-comparison"></div>
+</section>
+
+<section id="scale" aria-labelledby="scale-h">
+<h2 id="scale-h">Scale limit</h2>
+
+<p>The state needs 2<sup>n</sup> amplitudes of 8 bytes (complex64) or 16 bytes (complex128), so the largest circuit is set by the card's memory.
+Each size was verified by checking that the norm is 1 and by sampling a GHZ state.</p>
+<p class="finding" id="find-scale"></p>
+<div class="figs" id="figs-scale"></div>
+</section>
+
+<section id="vqe" aria-labelledby="vqe-h">
+<h2 id="vqe-h">VQE: H₂ and LiH</h2>
+
+<p>The variational quantum eigensolver finds a molecule's lowest energy by tuning circuit angles until the energy stops falling. Here it is a correctness test for the simulator:
+the answer is known from exact diagonalisation. Chemical accuracy is 1.6e-3 hartree (Ha).</p>
+<p class="finding" id="find-vqe"></p>
+<div class="figs" id="figs-vqe"></div>
+</section>
+
+<section id="browser" aria-labelledby="browser-h">
+<h2 id="browser-h">In the browser</h2>
+
+<p>The playground runs the NumPy backend (double precision) in WebAssembly through Pyodide. Browser timings exist only for Chromium-based engines.
+Two runs on the same laptop differ by about a factor of 2.5, and the second note says the machine's state was the more likely cause, so treat them as rough.
+<strong>Firefox has not been measured.</strong> The playground checks for the features it needs and says so if they are missing.</p>
+<p class="finding" id="find-browser"></p>
+<div class="figs" id="figs-browser"></div>
+</section>
+</article>
+</div>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>qsim-gpu is MIT licensed. This site sets no cookies and loads nothing from other sites; your theme choice is kept in this browser's local storage.</p>
+  <ul>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu">Source</a></li>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/README.md">README</a></li>
+    <li><a href="../results/#method">How results were measured</a></li>
+  </ul>
+</div></footer>
+<script type="module" src="../assets/shell.js"></script>
+<script type="module" src="../assets/results.js"></script>
+</body>
+</html>
