@@ -5,6 +5,8 @@ version is 0.x, minor releases may change the public API.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
 ### Added
 - General VQE: UCCSD for any number of spin orbitals and electrons (`qsimgpu.algorithms.fermion`,
   `vqe.run_molecule_scan`), a general Hamiltonian file format, `scripts/gen_hamiltonians.py`
