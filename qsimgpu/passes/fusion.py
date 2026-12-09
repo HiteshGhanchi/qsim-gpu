@@ -44,6 +44,7 @@ def fuse(circuit: Circuit, max_qubits: int = 2) -> Circuit:
     if not 1 <= max_qubits <= 5:
         raise ValueError("max_qubits must be between 1 and 5 (largest kernel matrix is 32x32)")
     out = Circuit(circuit.n_qubits, n_clbits=circuit.n_clbits)
+    out.cregs = dict(circuit.cregs)
     block: list[Gate] = []
     block_qubits: set[int] = set()
 

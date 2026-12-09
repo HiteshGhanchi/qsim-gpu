@@ -17,6 +17,7 @@ those bits equals value, with bit j of value belonging to clbits[j] (little-endi
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
@@ -48,6 +49,11 @@ class Gate:
         object.__setattr__(self, "controls", tuple(int(q) for q in self.controls))
         object.__setattr__(self, "params", tuple(float(p) for p in self.params))
         object.__setattr__(self, "clbits", tuple(int(c) for c in self.clbits))
+        if not all(math.isfinite(p) for p in self.params):
+            raise ValueError(f"{self.name}: gate parameters must be finite numbers, "
+                             f"got {self.params}")
+        if any(c < 0 for c in self.clbits):
+            raise ValueError(f"classical bits must be non-negative, got {self.clbits}")
         if self.name == "measure" and len(self.clbits) != 1:
             raise ValueError(f"measure needs exactly one clbit, got {self.clbits}")
         if self.name != "measure" and self.clbits:

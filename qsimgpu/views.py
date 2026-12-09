@@ -102,13 +102,23 @@ def gate_from_dict(d: dict[str, Any]) -> Gate:
 def circuit_to_dict(circuit: Circuit) -> dict[str, Any]:
     """A circuit as plain JSON data (gates as in step traces)."""
     return {"n_qubits": circuit.n_qubits, "n_clbits": circuit.n_clbits,
+            "cregs": {name: list(bits) for name, bits in circuit.cregs.items()},
             "gates": [gate_to_dict(g) for g in circuit]}
 
 
 def circuit_from_dict(d: dict[str, Any]) -> Circuit:
     """Inverse of circuit_to_dict."""
-    return Circuit(d["n_qubits"], [gate_from_dict(g) for g in d["gates"]],
-                   n_clbits=d.get("n_clbits", 0))
+    c = Circuit(d["n_qubits"], [gate_from_dict(g) for g in d["gates"]],
+                n_clbits=d.get("n_clbits", 0))
+    cregs: dict[str, tuple[int, ...]] = {}
+    for name, bits in d.get("cregs", {}).items():  # absent in circuits written before names
+        bits = tuple(int(b) for b in bits)
+        if len(set(bits)) != len(bits) or any(not 0 <= b < c.n_clbits for b in bits):
+            raise ValueError(f"classical register {name!r} uses bits {bits}, outside "
+                             f"0..{c.n_clbits - 1}")
+        cregs[str(name)] = bits
+    c.cregs = cregs
+    return c
 
 
 def _views(backend: Backend, full_up_to: int, marginal_qubits: Sequence[int] | None,
