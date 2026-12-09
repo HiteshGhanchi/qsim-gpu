@@ -197,10 +197,19 @@ export function figure({ title, id }) {
 export const REPO = "https://github.com/HiteshGhanchi/qsim-gpu";
 export const cudaStr = (v) => (typeof v === "number" ? `${Math.floor(v / 1000)}.${Math.floor((v % 1000) / 10)}` : String(v));
 
+/** Collapse a long list of sibling files into one pattern link: dir/prefix*.json (N files). */
+function sourceLinks(sources) {
+  if (sources.length <= 3) return sources.flatMap((s, i) => [i ? ", " : "", h("a", { href: `${REPO}/blob/main/${s}` }, h("code", { text: s }))]);
+  const dir = sources[0].slice(0, sources[0].lastIndexOf("/"));
+  const names = sources.map((s) => s.slice(s.lastIndexOf("/") + 1));
+  let prefix = names[0];
+  for (const n of names) while (!n.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  return [h("a", { href: `${REPO}/tree/main/${dir}` }, h("code", { text: `${dir}/${prefix}*.json` })), ` (${sources.length} files)`];
+}
+
 export const gpuCaption = (machine, sources, extra) => [
   h("span", {}, h("strong", { text: `${machine.name} ` }), `(${machine.memory}), driver ${machine.driver}, CUDA runtime ${cudaStr(machine.cuda_runtime)}, `
     + `run ${machine.date}, commit ${machine.git_commit}. `),
-  h("span", {}, "Measured on that GPU, not in your browser. Source: ",
-    ...sources.flatMap((s, i) => [i ? ", " : "", h("a", { href: `${REPO}/blob/main/${s}` }, h("code", { text: s }))])),
+  h("span", {}, "Measured on that GPU, not in your browser. Source: ", ...sourceLinks(sources)),
   extra ? h("span", {}, " ", extra) : null,
 ];

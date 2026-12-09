@@ -32,7 +32,8 @@ def run(spec_json: str) -> str:
             raise ValueError(f"the playground stops at {MAX_QUBITS} qubits")
         backend = NumpyBackend(circuit.n_qubits)
         t0 = time.perf_counter()
-        trace = views.step_trace(backend, circuit, full_probabilities_up_to=FULL_PROBABILITIES_UP_TO,
+        trace = views.step_trace(backend, circuit,
+                                 full_probabilities_up_to=FULL_PROBABILITIES_UP_TO,
                                  rng=int(spec.get("seed", 0)))
         trace["elapsed_ms"] = (time.perf_counter() - t0) * 1e3
         return json.dumps({"ok": True, "trace": trace})

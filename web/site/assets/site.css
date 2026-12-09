@@ -3,15 +3,15 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(oklch(98.5% 0.006 85), oklch(16% 0.02 255));
-  --surface: light-dark(oklch(96% 0.01 85), oklch(20% 0.02 255));
-  --surface-2: light-dark(oklch(92.5% 0.012 85), oklch(25% 0.022 255));
-  --line: light-dark(oklch(86% 0.012 85), oklch(30% 0.025 255));
-  --line-strong: light-dark(oklch(58% 0.02 85), oklch(56% 0.03 255));
+  --bg: light-dark(oklch(98.8% 0.004 250), oklch(16% 0.02 255));
+  --surface: light-dark(oklch(96.2% 0.007 250), oklch(20% 0.02 255));
+  --surface-2: light-dark(oklch(92.8% 0.01 250), oklch(25% 0.022 255));
+  --line: light-dark(oklch(87% 0.01 250), oklch(30% 0.025 255));
+  --line-strong: light-dark(oklch(58% 0.02 250), oklch(56% 0.03 255));
   --text: light-dark(oklch(22% 0.02 255), oklch(93% 0.01 255));
   --muted: light-dark(oklch(42% 0.02 255), oklch(76% 0.02 255));
   --accent: light-dark(oklch(48% 0.13 55), oklch(80% 0.15 75));
-  --accent-ink: light-dark(oklch(98% 0.01 85), oklch(18% 0.03 75));
+  --accent-ink: light-dark(oklch(98.5% 0.006 250), oklch(18% 0.03 75));
   --accent-soft: light-dark(oklch(94% 0.04 80), oklch(26% 0.05 70));
   --s2: light-dark(oklch(45% 0.04 255), oklch(70% 0.04 255));
   --s3: light-dark(oklch(48% 0.1 200), oklch(76% 0.1 200));
@@ -198,8 +198,12 @@ input[type="range"] { inline-size: 100%; min-block-size: 2rem; }
 .hero { padding-block: 2.5rem 1rem; }
 .hero h1 { max-inline-size: 22ch; }
 .hero .lead { margin-block: 0.9rem 1.25rem; }
-.hero-grid { display: grid; gap: 2rem; }
-@media (min-width: 66rem) { .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
+.hero-grid { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+.hero-grid > * { min-inline-size: 0; }
+@media (min-width: 66rem) {
+  .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "intro chart" "install chart"; align-items: start; column-gap: 2.5rem; row-gap: 0.5rem; }
+  .hero-intro { grid-area: intro; } #hero-chart { grid-area: chart; } .hero-install { grid-area: install; }
+}
 .docs-pair { font-weight: 600; margin-block-end: 1rem; }
 .docs-pair a + a::before { content: "|"; color: var(--muted); margin-inline: 0.7rem; display: inline-block; text-decoration: none; }
 
@@ -232,8 +236,8 @@ input[type="range"] { inline-size: 100%; min-block-size: 2rem; }
 .chart .dot-2 { fill: var(--s2); }
 .chart .dot-3 { fill: var(--s3); }
 .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; list-style: none; padding: 0.25rem 1rem 0; margin: 0; font-size: 0.85rem; color: var(--muted); }
-.legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
-.legend i { inline-size: 1.1rem; block-size: 0.7rem; display: inline-block; border-radius: 2px; }
+.legend li { display: inline-flex; align-items: baseline; gap: 0.4rem; }
+.legend i { flex: none; inline-size: 1.1rem; block-size: 0.7rem; display: inline-block; border-radius: 2px; }
 .loading { padding: 3rem 1rem; color: var(--muted); text-align: center; }
 .callout { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0.8rem 1rem; background: var(--surface); margin-block: 1rem; }
 .callout p:last-child { margin: 0; }
@@ -252,7 +256,7 @@ input[type="range"] { inline-size: 100%; min-block-size: 2rem; }
 
 /* ---------- print / contrast / forced colours ---------- */
 @media (prefers-contrast: more) {
-  :root { --line: light-dark(oklch(60% 0.02 85), oklch(60% 0.03 255)); --muted: light-dark(oklch(30% 0.02 255), oklch(85% 0.02 255)); }
+  :root { --line: light-dark(oklch(60% 0.02 250), oklch(60% 0.03 255)); --muted: light-dark(oklch(30% 0.02 255), oklch(85% 0.02 255)); }
 }
 @media (forced-colors: active) {
   .btn-primary, .nav .pill { border: 2px solid ButtonText; }
@@ -267,7 +271,12 @@ input[type="range"] { inline-size: 100%; min-block-size: 2rem; }
 }
 @media (max-width: 40rem) {
   body { font-size: 1rem; }
-  .nav { margin-inline-start: 0; inline-size: 100%; }
+  :root { --topbar: 0rem; }
+  .topbar { position: static; }
+  .topbar-in { padding-block: 0.4rem; gap: 0.4rem; }
+  .nav { margin-inline-start: 0; inline-size: 100%; gap: 0; }
+  .nav a, .nav button { padding-inline: 0.55rem; font-size: 0.92rem; }
+  .nav a[aria-label] span { display: none; }
   .search { max-inline-size: none; flex-basis: 100%; order: 3; }
   th, td { padding-inline: 0.45rem; }
 }
@@ -336,3 +345,5 @@ input[type="range"] { inline-size: 100%; min-block-size: 2rem; }
 .bloch .b-dot { fill: var(--accent); }
 .bloch text { fill: var(--muted); font: 9px var(--mono); }
 .play .controls { margin-block-end: 0.75rem; }
+
+@media (min-width: 66rem) { #hero-chart { min-block-size: 27rem; } }

@@ -47,7 +47,7 @@ if (location.protocol === "file:") {
 <div class="wrap">
 <section class="hero" aria-labelledby="top">
  <div class="hero-grid">
-  <div>
+  <div class="hero-intro">
    <h1 id="top">Where does a GPU quantum simulator spend its time?</h1>
    <p class="lead">qsim-gpu is a statevector simulator written from scratch: Python on top, hand-written CUDA kernels underneath.
    Its question is how close a gate can get to the memory-bandwidth limit of the GPU. Every speed claim here is a stored measurement.</p>
@@ -61,6 +61,13 @@ if (location.protocol === "file:") {
      <a class="btn btn-primary" href="playground/">Try it in your browser</a>
      <a class="btn" href="https://github.com/HiteshGhanchi/qsim-gpu">Source on GitHub</a>
    </div>
+  </div>
+  <div id="hero-chart" aria-live="polite">
+    <div class="fig"><p class="loading" id="hero-loading">Loading the measurements…</p></div>
+    <noscript><p class="callout">The chart needs JavaScript. The same numbers are in
+     <a href="data/results.json">data/results.json</a> and in the README of the repository.</p></noscript>
+  </div>
+  <div class="hero-install">
    <div id="install">
     <p class="fine" style="margin-block-end:.4rem">Not on PyPI yet, so install from the repository. The core needs only NumPy.</p>
     <div class="install"><pre><code id="install-cmd">pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"</code></pre>
@@ -70,17 +77,12 @@ if (location.protocol === "file:") {
      <button type="button" class="btn btn-sm copy" data-copy="install-gpu">Copy</button></div>
    </div>
   </div>
-  <div id="hero-chart" aria-live="polite">
-    <div class="fig"><p class="loading" id="hero-loading">Loading the measurements…</p></div>
-    <noscript><p class="callout">The chart needs JavaScript. The same numbers are in
-     <a href="data/results.json">data/results.json</a> and in the README of the repository.</p></noscript>
-  </div>
  </div>
 </section>
 
 <section class="prose" aria-labelledby="shows" style="margin-block-start:2rem">
  <h2 id="shows" style="margin-block-start:1.5rem">What the measurements show</h2>
- <p class="muted">All figures are from a 16 GB Tesla T4 unless a line says otherwise, and each names its stored file.</p>
+ <p class="muted">All figures are from the Tesla T4 run unless a line says otherwise, and each names its stored file.</p>
  <ul class="facts" id="facts"><li class="muted">Loading…</li></ul>
  <p><a href="results/">Read the full study with every chart and table</a>.</p>
 </section>

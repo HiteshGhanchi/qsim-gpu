@@ -17,7 +17,7 @@ a different surface.
 - The hero chart is time per gate against qubit count (and a simulator comparison view), built from stored
   JSON, with GPU, driver and source file named under it. Ruff's chart is an image; ours is SVG with a table.
 - Type: system stacks only (no font downloads, no third-party fonts). Monospace for numbers and commands.
-- Light theme is a first-class warm-paper theme, not an inversion.
+- Light theme is a first-class cool-grey paper theme with the same amber family (darker, so it passes), not an inversion.
 
 ## What was learned from others
 - uv: the install command sits near the top, and the claim links to the methodology.
@@ -27,14 +27,17 @@ a different surface.
   wall is the anti-example; this site sets no cookies and shows no banner.
 - Pyodide console: loading is honest and on demand.
 
-## Color (OKLCH, to be contrast-checked in both themes at build)
-Dark: ground `oklch(16% 0.02 255)`, raised `oklch(20% 0.02 255)`, text `oklch(93% 0.01 255)`,
-muted text `oklch(72% 0.02 255)`, accent amber `oklch(80% 0.15 75)`, series grey-blue `oklch(62% 0.03 255)`.
-Light: ground `oklch(98% 0.008 85)`, text `oklch(22% 0.02 255)`, accent `oklch(52% 0.13 60)` (darker so it passes on paper).
-Accent marks the qsim-gpu series, links, focus ring and the primary button. Nothing else is coloured, except
-a second chart hue for a third series, picked to stay distinguishable without colour (direct labels, dash patterns).
+## Color (OKLCH tokens in `assets/site.css`; contrast checked in both themes on 2026-12-09)
+Dark: ground `oklch(16% 0.02 255)`, raised `oklch(20% 0.02 255)`, text `oklch(93% 0.01 255)`, muted text `oklch(76% 0.02 255)`,
+accent amber `oklch(80% 0.15 75)`, series slate `oklch(70% 0.04 255)`.
+Light: ground `oklch(98.8% 0.004 250)`, text `oklch(22% 0.02 255)`, muted `oklch(42% 0.02 255)`, accent `oklch(48% 0.13 55)`.
+Measured ratios: text 15.7 (dark) and 16.6 (light); muted 8.1 or more; accent on ground 10.1 and 6.6; button text on accent 9.9 and 6.5;
+control borders and chart series 3.5 or more. The accent marks the qsim-gpu series, links, focus ring and primary button.
+Series are also told apart by direct labels and line patterns, never by colour alone.
 
 ## Typography
+System stacks are a deliberate choice: the brief forbids third-party fonts and no font file was approved for download.
+A self-hosted face can replace them later by changing two custom properties.
 `system-ui` sans for text, `ui-monospace` for numbers, code and axis labels. Body 17px/1.6, measure ~68ch on
 Read pages. Tabular numerals in tables and charts. Headings tight, modest scale (about 1.25).
 
