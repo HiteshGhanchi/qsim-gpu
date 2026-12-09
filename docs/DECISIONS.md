@@ -552,3 +552,29 @@ from it.
   no more than its extra memory traffic"), the B6 row of the 2026-11-27 table, and the W1 anomaly note.
 - **Decision unchanged.** complex64 stays the default. Its error (about 1e-7) and its extra qubit of capacity
   are unaffected by this re-check.
+
+## Public website (change request approved by the owner on 2026-12-09)
+
+- **What.** A static site in `web/site/` with four pages: a landing page, a playground, the benchmark
+  results and a Learn page. Plain HTML, CSS and ES modules; no framework, no bundler, no cookies, no
+  third-party scripts, fonts or trackers. It deploys to GitHub Pages from `.github/workflows/pages.yml`,
+  under `/qsim-gpu/`, with relative URLs.
+- **Scope lifted for this site only.** The site has a web UI and draws charts, which the earlier decision
+  to ship no plots or images (OQ15) did not allow. The README, the library and the benchmarks are unchanged.
+  Nothing in `qsimgpu/`, the kernels or `tests/data/goldens/` was touched.
+- **No invented numbers.** `scripts/build_site_data.py` turns `bench/results/` into
+  `web/site/data/results.json` (and the presets, built with qsimgpu itself, into `presets.json`). Every
+  figure on the pages is copied or computed from those files, and each chart names its GPU, driver, CUDA
+  version, commit and source file. Result files marked suspect are refused, with one exception shown with its
+  warning: the laptop "before the fusion kernel fix" run, which is used only as within-run ratios.
+  `python scripts/build_site_data.py --check` fails if the committed data is stale.
+- **The playground runs the NumPy backend only,** in a Pyodide web worker, using the wheel built from this
+  repository (`scripts/build_site.sh`) and the pinned Pyodide package from `web/pyodide-check`, both served by
+  the site itself. Pyodide is fetched only when the visitor presses "Load the engine". The UI stops at
+  16 qubits (the measured limit is 26). Browser timings exist only for Chromium-based engines; Firefox is
+  unmeasured, and the page says so rather than claiming support.
+- **Claims kept as before.** Same wording as the README and `docs/ROUND2_SUMMARY.md` for the limits. The
+  comparison is shown with its caveats (two GPUs, two circuit families, cuStateVec's general per-gate API,
+  Aer truncation off). The T4 complex128 figure that did not reproduce is not used anywhere.
+- **Not done by this change.** GitHub Pages is not enabled and nothing was pushed. The owner has to switch the
+  Pages source to "GitHub Actions" and approve the push.

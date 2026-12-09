@@ -1,0 +1,62 @@
+name: Website
+
+# Builds web/site (data files, the qsim-gpu wheel, a self-hosted Pyodide) and publishes it to GitHub Pages.
+# The site is served under /qsim-gpu/, and every URL in it is relative, so no base path is configured.
+#
+# Before the first deploy the repository owner must switch Settings > Pages > Source to "GitHub Actions".
+# Nothing is published until then, and a push never changes any setting.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/site/**"
+      - "scripts/build_site*"
+      - "scripts/site_preset_text.json"
+      - "bench/results/**"
+      - "qsimgpu/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the package and the pinned Pyodide
+        run: |
+          pip install -e .
+          npm install --prefix web/pyodide-check
+      - name: Check the committed data files are current
+        run: python scripts/build_site_data.py --check
+      - name: Build the site
+        run: PYTHON=python scripts/build_site.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
