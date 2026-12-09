@@ -1,0 +1,3504 @@
+{
+ "browser": [
+  {
+   "browser": "Chromium-based, Chrome/158.0.0.0, Linux",
+   "largest_qubits": 26,
+   "note": "Recorded with web/pyodide-check/index.html (served over HTTP) in a desktop Chromium-based browser reporting Chrome/158 on the RTX 3050 laptop's CPU (Linux), 2026-12-03. NumPy backend (complex128) inside Pyodide; values pasted from the page. Not Firefox. Timings are about 2.2-2.7x slower than the 2026-11-27 run on the same laptop; a run in the built-in browser pane the same day was similarly slow (0.095 / 0.31 / 4.19 ms per gate), so the difference is most likely the machine's state that day, not the browser.",
+   "source": "bench/results/browser/w6_pyodide_chrome158.json",
+   "startup_ms": 6306.2,
+   "timings": [
+    {
+     "gates": 58,
+     "ms_per_gate": 0.11,
+     "ms_total": 6.4,
+     "n": 10
+    },
+    {
+     "gates": 82,
+     "ms_per_gate": 0.421,
+     "ms_total": 34.5,
+     "n": 14
+    },
+    {
+     "gates": 106,
+     "ms_per_gate": 4.124,
+     "ms_total": 437.1,
+     "n": 18
+    }
+   ]
+  },
+  {
+   "browser": "Chromium-based, Chrome/156.0.8078.100, Linux x86_64",
+   "largest_qubits": 26,
+   "note": "Recorded with web/pyodide-check/index.html in a Chromium-based browser (Chrome 156 engine) on the RTX 3050 laptop's CPU (Linux), 2026-11-27. NumPy backend (complex128) inside Pyodide; values copied from the page's window.qsimResult.",
+   "source": "bench/results/browser/w6_pyodide_chromium.json",
+   "startup_ms": 2096.9,
+   "timings": [
+    {
+     "gates": 58,
+     "ms_per_gate": 0.05,
+     "ms_total": 2.9,
+     "n": 10
+    },
+    {
+     "gates": 82,
+     "ms_per_gate": 0.156,
+     "ms_total": 12.8,
+     "n": 14
+    },
+    {
+     "gates": 106,
+     "ms_per_gate": 1.684,
+     "ms_total": 178.5,
+     "n": 18
+    }
+   ]
+  }
+ ],
+ "gpus": {
+  "laptop": {
+   "bandwidth": {
+    "achievable_GBps": 168.04102518356294,
+    "copy_curve": [
+     {
+      "GBps": 113.77777375336062,
+      "n": 16
+     },
+     {
+      "GBps": 120.91513042034674,
+      "n": 17
+     },
+     {
+      "GBps": 124.94948105760872,
+      "n": 18
+     },
+     {
+      "GBps": 143.71929545533155,
+      "n": 19
+     },
+     {
+      "GBps": 157.39657829716765,
+      "n": 20
+     },
+     {
+      "GBps": 161.4933042585058,
+      "n": 21
+     },
+     {
+      "GBps": 164.25062187992708,
+      "n": 22
+     },
+     {
+      "GBps": 166.75827192599658,
+      "n": 23
+     },
+     {
+      "GBps": 167.09376178675976,
+      "n": 24
+     },
+     {
+      "GBps": 167.5576820370789,
+      "n": 25
+     },
+     {
+      "GBps": 168.04102518356294,
+      "n": 26
+     },
+     {
+      "GBps": 167.9216155201143,
+      "n": 27
+     }
+    ],
+    "definition": "best copy, buffers >= 2^23",
+    "efficiency": [
+     {
+      "GBps": 167.46848732009406,
+      "case": "h_high_target",
+      "fraction_of_copy": 0.9969655661518182
+     },
+     {
+      "GBps": 167.58000699591503,
+      "case": "h_low_target",
+      "fraction_of_copy": 0.9976294598700998
+     },
+     {
+      "GBps": 167.46848732009406,
+      "case": "rz_high_target",
+      "fraction_of_copy": 0.9969655661518182
+     },
+     {
+      "GBps": 167.50414882513869,
+      "case": "x_high_target",
+      "fraction_of_copy": 0.9971778645557483
+     },
+     {
+      "GBps": 333.658037134746,
+      "case": "cz",
+      "fraction_of_copy": 1.9863174213626116
+     },
+     {
+      "GBps": 333.2338923400863,
+      "case": "cx",
+      "fraction_of_copy": 1.98379242240845
+     },
+     {
+      "GBps": 165.6692628007987,
+      "case": "swap",
+      "fraction_of_copy": 0.9862545068939353
+     }
+    ],
+    "efficiency_n": 24,
+    "sources": [
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b0_bandwidth.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b3_efficiency_general.json"
+    ]
+   },
+   "capacity": {
+    "complex128": {
+     "max_qubits": 27,
+     "rows": [
+      {
+       "ghz_seconds": 0.2858670410000741,
+       "n": 26,
+       "ok": true,
+       "state_bytes": 1073741824
+      },
+      {
+       "ghz_seconds": 0.4177084799998738,
+       "n": 27,
+       "ok": true,
+       "state_bytes": 2147483648
+      },
+      {
+       "ghz_seconds": null,
+       "n": 28,
+       "ok": false,
+       "state_bytes": 4294967296
+      }
+     ],
+     "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b8_scale_complex128.json"
+    },
+    "complex64": {
+     "max_qubits": 28,
+     "rows": [
+      {
+       "ghz_seconds": 0.20361106600012135,
+       "n": 26,
+       "ok": true,
+       "state_bytes": 536870912
+      },
+      {
+       "ghz_seconds": 0.20928882599991994,
+       "n": 27,
+       "ok": true,
+       "state_bytes": 1073741824
+      },
+      {
+       "ghz_seconds": 0.4307495170000948,
+       "n": 28,
+       "ok": true,
+       "state_bytes": 2147483648
+      },
+      {
+       "ghz_seconds": null,
+       "n": 29,
+       "ok": false,
+       "state_bytes": 4294967296
+      }
+     ],
+     "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b8_scale_complex64.json"
+    }
+   },
+   "comparison": {
+    "dtype": "complex64",
+    "observable": "Z on qubit 0",
+    "repeats": 7,
+    "series": {
+     "aer-cpu": [
+      {
+       "circuit": "qft",
+       "ms": 3.4474139997655584,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.885401999876194,
+       "n": 10,
+       "z0": 0.00010328160260542063
+      },
+      {
+       "circuit": "qft",
+       "ms": 16.334764000021096,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 12.90309999967576,
+       "n": 14,
+       "z0": 0.3883589189617851
+      },
+      {
+       "circuit": "qft",
+       "ms": 32.40656200023295,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 20.841302000008,
+       "n": 18,
+       "z0": 0.6881505628634721
+      },
+      {
+       "circuit": "qft",
+       "ms": 562.5341169998137,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 58.08566799987602,
+       "n": 20,
+       "z0": -0.04113389724867119
+      },
+      {
+       "circuit": "qft",
+       "ms": 925.1777819999916,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 253.55379299980996,
+       "n": 22,
+       "z0": 0.0031918918521720956
+      },
+      {
+       "circuit": "qft",
+       "ms": 2383.922298000016,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 912.9582250002386,
+       "n": 24,
+       "z0": 1.3685158917707062e-08
+      }
+     ],
+     "aer-cpu-nofusion": [
+      {
+       "circuit": "qft",
+       "ms": 3.454547000274033,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.8985959999517945,
+       "n": 10,
+       "z0": 0.00010328160260542063
+      },
+      {
+       "circuit": "qft",
+       "ms": 15.994197000054555,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 12.699686999894766,
+       "n": 14,
+       "z0": 0.3883589189617851
+      },
+      {
+       "circuit": "qft",
+       "ms": 18.693077999614616,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 14.639224000347895,
+       "n": 18,
+       "z0": 0.6881502236771493
+      },
+      {
+       "circuit": "qft",
+       "ms": 50.28434900032153,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 55.216502000348555,
+       "n": 20,
+       "z0": -0.04113389064740261
+      },
+      {
+       "circuit": "qft",
+       "ms": 1860.802331999821,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 263.3467619998555,
+       "n": 22,
+       "z0": 0.003191887107392474
+      },
+      {
+       "circuit": "qft",
+       "ms": 2307.4473579999903,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1653.7281870000697,
+       "n": 24,
+       "z0": 6.579933264911378e-08
+      }
+     ],
+     "aer-gpu": [
+      {
+       "circuit": "qft",
+       "ms": 3.8359700001819874,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.411560999822541,
+       "n": 10,
+       "z0": 0.00010334516537113814
+      },
+      {
+       "circuit": "qft",
+       "ms": 6.419409000045562,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.656156999975792,
+       "n": 14,
+       "z0": 0.3883589429033236
+      },
+      {
+       "circuit": "qft",
+       "ms": 19.741731000067375,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 18.69080100004794,
+       "n": 18,
+       "z0": 0.6881506331766853
+      },
+      {
+       "circuit": "qft",
+       "ms": 46.105105000151525,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 46.50972399986131,
+       "n": 20,
+       "z0": -0.041133931962614195
+      },
+      {
+       "circuit": "qft",
+       "ms": 177.92955100003383,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 204.04927500021586,
+       "n": 22,
+       "z0": 0.0031918768674668203
+      },
+      {
+       "circuit": "qft",
+       "ms": 755.0699849998637,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 647.0742179999434,
+       "n": 24,
+       "z0": -7.3446203526664774e-09
+      }
+     ],
+     "aer-gpu-nofusion": [
+      {
+       "circuit": "qft",
+       "ms": 3.755004000140616,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.375519999892276,
+       "n": 10,
+       "z0": 0.00010334516537113814
+      },
+      {
+       "circuit": "qft",
+       "ms": 6.378097999913734,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.623513000045932,
+       "n": 14,
+       "z0": 0.3883589429033236
+      },
+      {
+       "circuit": "qft",
+       "ms": 16.04796299989175,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 11.799243000041315,
+       "n": 18,
+       "z0": 0.6881505621951455
+      },
+      {
+       "circuit": "qft",
+       "ms": 38.690714000040316,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 30.521769000188215,
+       "n": 20,
+       "z0": -0.04113393208025819
+      },
+      {
+       "circuit": "qft",
+       "ms": 147.45056499987186,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 114.24923000004128,
+       "n": 22,
+       "z0": 0.003191888991606727
+      },
+      {
+       "circuit": "qft",
+       "ms": 641.261534000023,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 484.3057289999706,
+       "n": 24,
+       "z0": -1.5131149032020752e-09
+      }
+     ],
+     "custatevec": [
+      {
+       "circuit": "qft",
+       "ms": 0.46749800003453856,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 0.7078129997353244,
+       "n": 10,
+       "z0": 0.00010330838088634664
+      },
+      {
+       "circuit": "qft",
+       "ms": 0.8486860001539753,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 0.713677000021562,
+       "n": 14,
+       "z0": 0.388358908938244
+      },
+      {
+       "circuit": "qft",
+       "ms": 2.7896719998352637,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.803913999992801,
+       "n": 18,
+       "z0": 0.6881504449442691
+      },
+      {
+       "circuit": "qft",
+       "ms": 15.102082999874256,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 8.49161299993284,
+       "n": 20,
+       "z0": -0.0411339181373625
+      },
+      {
+       "circuit": "qft",
+       "ms": 70.4356290002579,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 32.83642999986114,
+       "n": 22,
+       "z0": 0.0031918819876076143
+      },
+      {
+       "circuit": "qft",
+       "ms": 318.72746299995924,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 124.79011499999615,
+       "n": 24,
+       "z0": 0.0
+      }
+     ],
+     "qsim": [
+      {
+       "circuit": "qft",
+       "ms": 0.9285259998250694,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.265864999822952,
+       "n": 10,
+       "z0": 0.00010330669790224734
+      },
+      {
+       "circuit": "qft",
+       "ms": 1.4067520000935474,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.3884230002076947,
+       "n": 14,
+       "z0": 0.3883588676436501
+      },
+      {
+       "circuit": "qft",
+       "ms": 2.3468839999623015,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.4611159999731171,
+       "n": 18,
+       "z0": 0.6881504395902207
+      },
+      {
+       "circuit": "qft",
+       "ms": 9.438349999982165,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.746253000073921,
+       "n": 20,
+       "z0": -0.0411339344299055
+      },
+      {
+       "circuit": "qft",
+       "ms": 41.392569999970874,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 26.343099999849073,
+       "n": 22,
+       "z0": 0.0031918854365734005
+      },
+      {
+       "circuit": "qft",
+       "ms": 187.29878700014524,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 91.9117550001829,
+       "n": 24,
+       "z0": 0.0
+      }
+     ],
+     "qsim-fused": [
+      {
+       "circuit": "qft",
+       "ms": 3.252561999943282,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.886832999953185,
+       "n": 10,
+       "z0": 0.00010330257309845714
+      },
+      {
+       "circuit": "qft",
+       "ms": 4.8911730000327225,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.209835999925417,
+       "n": 14,
+       "z0": 0.3883588119530017
+      },
+      {
+       "circuit": "qft",
+       "ms": 6.666839999979857,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.009542999687255,
+       "n": 18,
+       "z0": 0.6881505254614718
+      },
+      {
+       "circuit": "qft",
+       "ms": 13.425567000012961,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 10.883582000133174,
+       "n": 20,
+       "z0": -0.0411339183623822
+      },
+      {
+       "circuit": "qft",
+       "ms": 43.68033600030685,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 26.62366899994595,
+       "n": 22,
+       "z0": 0.0031918875404610162
+      },
+      {
+       "circuit": "qft",
+       "ms": 180.11144000001877,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 81.27699900023799,
+       "n": 24,
+       "z0": 0.0
+      }
+     ]
+    },
+    "sources": [
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_aer-cpu.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_aer-cpu-nofusion.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_aer-gpu.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_aer-gpu-nofusion.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_custatevec.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_qsim.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b7_compare_qsim-fused.json"
+    ]
+   },
+   "fusion": {
+    "n": 22,
+    "rows": [
+     {
+      "circuit": "qft",
+      "ms": 68.53332500031684,
+      "passes": 264,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 39.7484009999971,
+      "passes": 264,
+      "speedup": 1.7241781625460062,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 44.68298199981291,
+      "passes": 264,
+      "speedup": 1.5337679343022315,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "qft",
+      "ms": 37.17866999977559,
+      "passes": 242,
+      "speedup": 1.8433506362850123,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "qft",
+      "ms": 78.01718400014579,
+      "passes": 131,
+      "speedup": 0.8784388449625248,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "qft",
+      "ms": 383.82178900019426,
+      "passes": 88,
+      "speedup": 0.17855506634690338,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "qft",
+      "ms": 816.6633139999249,
+      "passes": 65,
+      "speedup": 0.08391870165521252,
+      "variant": "fused m=5"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 32.37686100010251,
+      "passes": 100,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 24.6856819999266,
+      "passes": 100,
+      "speedup": 1.3115643716142327,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 24.744178000219108,
+      "passes": 99,
+      "speedup": 1.308463792970444,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 20.616010999674472,
+      "passes": 79,
+      "speedup": 1.5704716591688732,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 22.260720999838668,
+      "passes": 55,
+      "speedup": 1.4544390094254878,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 118.34876000011718,
+      "passes": 42,
+      "speedup": 0.27357161156627624,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 327.1135019999747,
+      "passes": 31,
+      "speedup": 0.09897745217531563,
+      "variant": "fused m=5"
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b5_fusion.json",
+    "v1_rows": [
+     {
+      "circuit": "qft",
+      "ms": 1494.79058200086,
+      "passes": 264,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 810.5023269999947,
+      "passes": 264,
+      "speedup": 1.8442767308684973,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 810.5218970013084,
+      "passes": 264,
+      "speedup": 1.8442322009203498,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "qft",
+      "ms": 893.6468639985833,
+      "passes": 242,
+      "speedup": 1.6726859817002946,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "qft",
+      "ms": 2201.00190499943,
+      "passes": 131,
+      "speedup": 0.6791409760280273,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "qft",
+      "ms": 3031.489966000663,
+      "passes": 88,
+      "speedup": 0.49308775511894043,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "qft",
+      "ms": 9106.905832999473,
+      "passes": 65,
+      "speedup": 0.1641381397163884,
+      "variant": "fused m=5"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 729.0713889997278,
+      "passes": 100,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 511.9904549974308,
+      "passes": 100,
+      "speedup": 1.4239941035685642,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 511.8511699984083,
+      "passes": 99,
+      "speedup": 1.4243816010071737,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 556.4425779994053,
+      "passes": 79,
+      "speedup": 1.3102365236337234,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 615.1318150004954,
+      "passes": 55,
+      "speedup": 1.1852278994854795,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 970.730946999538,
+      "passes": 42,
+      "speedup": 0.7510540291861889,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 3484.015878999344,
+      "passes": 31,
+      "speedup": 0.2092617870642791,
+      "variant": "fused m=5"
+     }
+    ],
+    "v1_source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b5_fusion_v1_untemplated.json"
+   },
+   "machine": {
+    "compute_capability": "8.6",
+    "copy_64MiB_GBps": 162.62034225419256,
+    "cuda_runtime": 12090,
+    "date": "2026-11-27",
+    "driver": "535.309.01",
+    "env_source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/env.json",
+    "git_commit": "58f1194-dirty",
+    "key": "laptop",
+    "memory": "4096 MiB",
+    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "published_GBps": null,
+    "published_source": null,
+    "python": "3.14.8"
+   },
+   "precision": {
+    "gpu_during": {
+     "mem_mhz_max": 5485.0,
+     "mem_mhz_min": 779.0,
+     "n_samples": 630,
+     "power_limit_w": null,
+     "power_w_max": 37.42,
+     "reasons_seen": [
+      "sw_power_cap",
+      "sw_thermal_slowdown"
+     ],
+     "sm_mhz_max": 1957.0,
+     "sm_mhz_min": 292.0,
+     "temp_c_max": 65.0
+    },
+    "max_complex64_error": 1.1275380441905127e-07,
+    "recheck": [
+     {
+      "c128_ms": 0.20601600408554077,
+      "c64_ms": 0.10416000336408615,
+      "n": 20,
+      "op": "copy",
+      "ratio": 1.9778801596753217
+     },
+     {
+      "c128_ms": 0.20333600044250488,
+      "c64_ms": 0.10424000024795532,
+      "n": 20,
+      "op": "x",
+      "ratio": 1.950652340357159
+     },
+     {
+      "c128_ms": 0.21082399785518646,
+      "c64_ms": 0.10762400180101395,
+      "n": 20,
+      "op": "rz",
+      "ratio": 1.958893874295615
+     },
+     {
+      "c128_ms": 0.284575492143631,
+      "c64_ms": 0.10419949889183044,
+      "n": 20,
+      "op": "h",
+      "ratio": 2.7310639222847795
+     },
+     {
+      "c128_ms": 1.7181119918823242,
+      "c64_ms": 0.10408800095319748,
+      "n": 20,
+      "op": "h_target0",
+      "ratio": 16.506340559416284
+     },
+     {
+      "c128_ms": 0.8128640055656433,
+      "c64_ms": 0.40966400504112244,
+      "n": 22,
+      "op": "copy",
+      "ratio": 1.9842212046041177
+     },
+     {
+      "c128_ms": 0.8043519854545593,
+      "c64_ms": 0.4166400134563446,
+      "n": 22,
+      "op": "x",
+      "ratio": 1.9305682591113853
+     },
+     {
+      "c128_ms": 0.8319039940834045,
+      "c64_ms": 0.42108601331710815,
+      "n": 22,
+      "op": "rz",
+      "ratio": 1.975615355946104
+     },
+     {
+      "c128_ms": 1.2187789678573608,
+      "c64_ms": 0.40844398736953735,
+      "n": 22,
+      "op": "h",
+      "ratio": 2.9839561985146266
+     },
+     {
+      "c128_ms": 1.2589390277862549,
+      "c64_ms": 0.4063679873943329,
+      "n": 22,
+      "op": "h_target0",
+      "ratio": 3.0980270760467183
+     },
+     {
+      "c128_ms": 3.239039897918701,
+      "c64_ms": 1.626871943473816,
+      "n": 24,
+      "op": "copy",
+      "ratio": 1.9909618030552954
+     },
+     {
+      "c128_ms": 3.2162559032440186,
+      "c64_ms": 1.6366080045700073,
+      "n": 24,
+      "op": "x",
+      "ratio": 1.9651962438550084
+     },
+     {
+      "c128_ms": 3.3228800296783447,
+      "c64_ms": 1.748736023902893,
+      "n": 24,
+      "op": "rz",
+      "ratio": 1.900161021594454
+     },
+     {
+      "c128_ms": 4.746880054473877,
+      "c64_ms": 1.6416000127792358,
+      "n": 24,
+      "op": "h",
+      "ratio": 2.8916179443964483
+     },
+     {
+      "c128_ms": 4.965504169464111,
+      "c64_ms": 1.6207319498062134,
+      "n": 24,
+      "op": "h_target0",
+      "ratio": 3.0637417680683248
+     }
+    ],
+    "rounds": 5,
+    "sources": [
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b6_precision.json",
+     "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b6_recheck.json"
+    ]
+   },
+   "scaling": {
+    "dtype": "complex64",
+    "gate": "h",
+    "rows": [
+     {
+      "GBps": 1.3403141419029638,
+      "ms": 0.012223999947309494,
+      "n": 10
+     },
+     {
+      "GBps": 2.6759581641693315,
+      "ms": 0.012245333443085352,
+      "n": 11
+     },
+     {
+      "GBps": 5.356582376349116,
+      "ms": 0.012234666695197424,
+      "n": 12
+     },
+     {
+      "GBps": 10.675933663142617,
+      "ms": 0.01227733368674914,
+      "n": 13
+     },
+     {
+      "GBps": 21.426329505396463,
+      "ms": 0.012234666695197424,
+      "n": 14
+     },
+     {
+      "GBps": 43.80748486844541,
+      "ms": 0.011968000481526056,
+      "n": 15
+     },
+     {
+      "GBps": 85.93007144501722,
+      "ms": 0.012202666451533636,
+      "n": 16
+     },
+     {
+      "GBps": 166.05404681999232,
+      "ms": 0.012629333883523941,
+      "n": 17
+     },
+     {
+      "GBps": 138.31023592172565,
+      "ms": 0.03032533327738444,
+      "n": 18
+     },
+     {
+      "GBps": 151.70370685471002,
+      "ms": 0.05529599885145823,
+      "n": 19
+     },
+     {
+      "GBps": 159.58442187779775,
+      "ms": 0.10513066252072652,
+      "n": 20
+     },
+     {
+      "GBps": 163.8912205366421,
+      "ms": 0.20473599433898926,
+      "n": 21
+     },
+     {
+      "GBps": 166.05404681999232,
+      "ms": 0.4041386842727661,
+      "n": 22
+     },
+     {
+      "GBps": 167.0416315101892,
+      "ms": 0.8034986654917399,
+      "n": 23
+     },
+     {
+      "GBps": 167.53984214180548,
+      "ms": 1.6022186279296875,
+      "n": 24
+     },
+     {
+      "GBps": 167.90031782249181,
+      "ms": 3.1975574493408203,
+      "n": 25
+     },
+     {
+      "GBps": 167.96028070099428,
+      "ms": 6.392831802368164,
+      "n": 26
+     },
+     {
+      "GBps": 167.7587377405723,
+      "ms": 12.801024119059244,
+      "n": 27
+     },
+     {
+      "GBps": 167.64475016467532,
+      "ms": 25.619455973307293,
+      "n": 28
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b2_scaling_complex64.json"
+   },
+   "specialised": {
+    "n": 24,
+    "rows": [
+     {
+      "case": "h (general both ways)",
+      "general_ms": 1.6080212593078613,
+      "specialised_ms": 1.6032427151997883,
+      "speedup": 1.0029805493970247,
+      "touched": 1.0
+     },
+     {
+      "case": "x",
+      "general_ms": 1.602560043334961,
+      "specialised_ms": 1.6022186279296875,
+      "speedup": 1.0002130891498338,
+      "touched": 1.0
+     },
+     {
+      "case": "z",
+      "general_ms": 1.6022186279296875,
+      "specialised_ms": 0.8038400014241537,
+      "speedup": 1.9932058930770502,
+      "touched": 0.5
+     },
+     {
+      "case": "t",
+      "general_ms": 1.6032427151997883,
+      "specialised_ms": 0.8037866751352946,
+      "speedup": 1.994612208431955,
+      "touched": 0.5
+     },
+     {
+      "case": "rz",
+      "general_ms": 1.603925387064616,
+      "specialised_ms": 1.6063146591186523,
+      "speedup": 0.9985125753285802,
+      "touched": 1.0
+     },
+     {
+      "case": "cx",
+      "general_ms": 0.8082773685455322,
+      "specialised_ms": 0.8086187044779459,
+      "speedup": 0.9995778777679474,
+      "touched": 0.5
+     },
+     {
+      "case": "cz",
+      "general_ms": 0.807253360748291,
+      "specialised_ms": 0.40584532419840497,
+      "speedup": 1.9890665547095236,
+      "touched": 0.25
+     },
+     {
+      "case": "cp",
+      "general_ms": 0.8086187044779459,
+      "specialised_ms": 0.40618666013081867,
+      "speedup": 1.9907564276422023,
+      "touched": 0.25
+     },
+     {
+      "case": "ccx",
+      "general_ms": 0.4072106679280599,
+      "specialised_ms": 0.4089173475901286,
+      "speedup": 0.9958263456609834,
+      "touched": 0.25
+     },
+     {
+      "case": "swap",
+      "general_ms": 1.6203093528747559,
+      "specialised_ms": 0.8045226732889811,
+      "speedup": 2.014000856247774,
+      "touched": 0.5
+     },
+     {
+      "case": "mcz (all other qubits control)",
+      "general_ms": 0.0170666662355264,
+      "specialised_ms": 0.012970666090647379,
+      "speedup": 1.3157894988779706,
+      "touched": 5.960464477539063e-08
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/b4_specialised.json"
+   }
+  },
+  "t4": {
+   "bandwidth": {
+    "achievable_GBps": 250.6081921980969,
+    "copy_curve": [
+     {
+      "GBps": 75.67667290680275,
+      "n": 16
+     },
+     {
+      "GBps": 130.54980579774113,
+      "n": 17
+     },
+     {
+      "GBps": 193.32153901447973,
+      "n": 18
+     },
+     {
+      "GBps": 188.72858405905015,
+      "n": 19
+     },
+     {
+      "GBps": 218.9093876326051,
+      "n": 20
+     },
+     {
+      "GBps": 234.00491513089,
+      "n": 21
+     },
+     {
+      "GBps": 243.48683093669752,
+      "n": 22
+     },
+     {
+      "GBps": 247.6999982603631,
+      "n": 23
+     },
+     {
+      "GBps": 250.6081921980969,
+      "n": 24
+     },
+     {
+      "GBps": 250.13366608421902,
+      "n": 25
+     },
+     {
+      "GBps": 239.19953805371443,
+      "n": 26
+     },
+     {
+      "GBps": 238.04138098741282,
+      "n": 27
+     },
+     {
+      "GBps": 227.7509479443951,
+      "n": 28
+     },
+     {
+      "GBps": 224.10390166390522,
+      "n": 29
+     }
+    ],
+    "definition": "best copy, buffers >= 2^23",
+    "efficiency": [
+     {
+      "GBps": 233.91790680457405,
+      "case": "h_high_target",
+      "fraction_of_copy": 1.0158108766953284
+     },
+     {
+      "GBps": 235.81169303607192,
+      "case": "h_low_target",
+      "fraction_of_copy": 1.0240348244826971
+     },
+     {
+      "GBps": 234.12573853744993,
+      "case": "rz_high_target",
+      "fraction_of_copy": 1.0167134058674714
+     },
+     {
+      "GBps": 234.25594692499752,
+      "case": "x_high_target",
+      "fraction_of_copy": 1.0172788482404587
+     },
+     {
+      "GBps": 473.04181309712266,
+      "case": "cz",
+      "fraction_of_copy": 2.054229303946301
+     },
+     {
+      "GBps": 473.2219459063815,
+      "case": "cx",
+      "fraction_of_copy": 2.0550115478941646
+     },
+     {
+      "GBps": 238.38326774231484,
+      "case": "swap",
+      "fraction_of_copy": 1.0352021335293642
+     }
+    ],
+    "efficiency_n": 26,
+    "sources": [
+     "bench/results/tesla-t4/b0_bandwidth.json",
+     "bench/results/tesla-t4/b3_efficiency_general.json"
+    ]
+   },
+   "capacity": {
+    "complex128": {
+     "max_qubits": 29,
+     "rows": [
+      {
+       "ghz_seconds": 0.4404608239999561,
+       "n": 26,
+       "ok": true,
+       "state_bytes": 1073741824
+      },
+      {
+       "ghz_seconds": 0.3063900180000019,
+       "n": 27,
+       "ok": true,
+       "state_bytes": 2147483648
+      },
+      {
+       "ghz_seconds": 0.6875744200000327,
+       "n": 28,
+       "ok": true,
+       "state_bytes": 4294967296
+      },
+      {
+       "ghz_seconds": 1.394538758000067,
+       "n": 29,
+       "ok": true,
+       "state_bytes": 8589934592
+      },
+      {
+       "ghz_seconds": null,
+       "n": 30,
+       "ok": false,
+       "state_bytes": 17179869184
+      }
+     ],
+     "source": "bench/results/tesla-t4/b8_scale_complex128.json"
+    },
+    "complex64": {
+     "max_qubits": 30,
+     "rows": [
+      {
+       "ghz_seconds": 0.44456452300005367,
+       "n": 26,
+       "ok": true,
+       "state_bytes": 536870912
+      },
+      {
+       "ghz_seconds": 0.15286611999999877,
+       "n": 27,
+       "ok": true,
+       "state_bytes": 1073741824
+      },
+      {
+       "ghz_seconds": 0.3209956709999915,
+       "n": 28,
+       "ok": true,
+       "state_bytes": 2147483648
+      },
+      {
+       "ghz_seconds": 0.6633426490000147,
+       "n": 29,
+       "ok": true,
+       "state_bytes": 4294967296
+      },
+      {
+       "ghz_seconds": 1.4518130169999495,
+       "n": 30,
+       "ok": true,
+       "state_bytes": 8589934592
+      },
+      {
+       "ghz_seconds": null,
+       "n": 31,
+       "ok": false,
+       "state_bytes": 17179869184
+      }
+     ],
+     "source": "bench/results/tesla-t4/b8_scale_complex64.json"
+    }
+   },
+   "comparison": {
+    "dtype": "complex64",
+    "observable": "Z on qubit 0",
+    "repeats": 7,
+    "series": {
+     "aer-cpu": [
+      {
+       "circuit": "qft",
+       "ms": 3.7326720000123714,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.301813999982642,
+       "n": 10,
+       "z0": 0.00010328160260542063
+      },
+      {
+       "circuit": "qft",
+       "ms": 14.174255000000358,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 12.192715999958637,
+       "n": 14,
+       "z0": 0.3883589189617851
+      },
+      {
+       "circuit": "qft",
+       "ms": 96.39803999999685,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 56.137930000033975,
+       "n": 18,
+       "z0": 0.6881505628634721
+      },
+      {
+       "circuit": "qft",
+       "ms": 407.7730010000096,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 202.3008629999481,
+       "n": 20,
+       "z0": -0.04113389724867118
+      },
+      {
+       "circuit": "qft",
+       "ms": 1862.6680809999812,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 976.6227060000006,
+       "n": 22,
+       "z0": 0.003191891852172095
+      },
+      {
+       "circuit": "qft",
+       "ms": 8739.072476000047,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 3591.2236369999846,
+       "n": 24,
+       "z0": 1.3685158917022642e-08
+      }
+     ],
+     "aer-cpu-nofusion": [
+      {
+       "circuit": "qft",
+       "ms": 3.6869210000531893,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.368715999997221,
+       "n": 10,
+       "z0": 0.00010328160260542063
+      },
+      {
+       "circuit": "qft",
+       "ms": 14.237762999982806,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 11.902448000000732,
+       "n": 14,
+       "z0": 0.3883589189617851
+      },
+      {
+       "circuit": "qft",
+       "ms": 44.99445199996899,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 40.416981000021224,
+       "n": 18,
+       "z0": 0.6881502236771493
+      },
+      {
+       "circuit": "qft",
+       "ms": 169.13150099992436,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 154.04980600010276,
+       "n": 20,
+       "z0": -0.04113389064740261
+      },
+      {
+       "circuit": "qft",
+       "ms": 756.3076150000825,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 645.3673240000626,
+       "n": 22,
+       "z0": 0.0031918871073924743
+      },
+      {
+       "circuit": "qft",
+       "ms": 3480.1366819999657,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 2472.539332999986,
+       "n": 24,
+       "z0": 6.579933264992362e-08
+      }
+     ],
+     "aer-gpu": [
+      {
+       "circuit": "qft",
+       "ms": 7.589961999997286,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 9.580593000009685,
+       "n": 10,
+       "z0": 0.00010334516537113814
+      },
+      {
+       "circuit": "qft",
+       "ms": 7.674127999962366,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.643197000016698,
+       "n": 14,
+       "z0": 0.3883589429033236
+      },
+      {
+       "circuit": "qft",
+       "ms": 18.87454399991384,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 15.686832000028517,
+       "n": 18,
+       "z0": 0.6881506331766853
+      },
+      {
+       "circuit": "qft",
+       "ms": 39.91426200002479,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 27.601291999985733,
+       "n": 20,
+       "z0": -0.041133931962614195
+      },
+      {
+       "circuit": "qft",
+       "ms": 91.56099400001949,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 100.83775699990838,
+       "n": 22,
+       "z0": 0.0031918768674668203
+      },
+      {
+       "circuit": "qft",
+       "ms": 336.870083000008,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 298.0220279999912,
+       "n": 24,
+       "z0": -7.3446203526664774e-09
+      }
+     ],
+     "aer-gpu-nofusion": [
+      {
+       "circuit": "qft",
+       "ms": 4.171906999999919,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.801601000006485,
+       "n": 10,
+       "z0": 0.00010334516537113814
+      },
+      {
+       "circuit": "qft",
+       "ms": 7.863678999910917,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 7.057048999968174,
+       "n": 14,
+       "z0": 0.3883589429033236
+      },
+      {
+       "circuit": "qft",
+       "ms": 17.25400400005128,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 10.224085999993804,
+       "n": 18,
+       "z0": 0.6881505621951455
+      },
+      {
+       "circuit": "qft",
+       "ms": 34.0819890000148,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 18.312265000076877,
+       "n": 20,
+       "z0": -0.04113393208025819
+      },
+      {
+       "circuit": "qft",
+       "ms": 77.61402899996028,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 55.39470700000493,
+       "n": 22,
+       "z0": 0.003191888991606727
+      },
+      {
+       "circuit": "qft",
+       "ms": 297.9048380000222,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 212.98618200000874,
+       "n": 24,
+       "z0": -1.5131149032020752e-09
+      }
+     ],
+     "custatevec": [
+      {
+       "circuit": "qft",
+       "ms": 0.633000999982869,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 0.9650519999695462,
+       "n": 10,
+       "z0": 0.00010330838088634664
+      },
+      {
+       "circuit": "qft",
+       "ms": 1.1159199999610792,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 0.9622149999586327,
+       "n": 14,
+       "z0": 0.388358908938244
+      },
+      {
+       "circuit": "qft",
+       "ms": 1.9059329999890906,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.0715290000007371,
+       "n": 18,
+       "z0": 0.6881504449442691
+      },
+      {
+       "circuit": "qft",
+       "ms": 10.602051999967443,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 5.759031000025061,
+       "n": 20,
+       "z0": -0.04113391813736256
+      },
+      {
+       "circuit": "qft",
+       "ms": 51.70953799995459,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 23.482289000071432,
+       "n": 22,
+       "z0": 0.003191881987607448
+      },
+      {
+       "circuit": "qft",
+       "ms": 239.1895769999337,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 89.15574299999207,
+       "n": 24,
+       "z0": 0.0
+      }
+     ],
+     "qsim": [
+      {
+       "circuit": "qft",
+       "ms": 1.1953059999996185,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.7444540000042252,
+       "n": 10,
+       "z0": 0.00010330669790224734
+      },
+      {
+       "circuit": "qft",
+       "ms": 1.9915610000111883,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.7612969999731831,
+       "n": 14,
+       "z0": 0.3883588676436501
+      },
+      {
+       "circuit": "qft",
+       "ms": 3.1045420000168633,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 1.6547460000424508,
+       "n": 18,
+       "z0": 0.6881504395902207
+      },
+      {
+       "circuit": "qft",
+       "ms": 4.912861000036628,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 4.321379999964847,
+       "n": 20,
+       "z0": -0.0411339344299055
+      },
+      {
+       "circuit": "qft",
+       "ms": 29.637882000031368,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 17.914070000017546,
+       "n": 22,
+       "z0": 0.0031918854365734005
+      },
+      {
+       "circuit": "qft",
+       "ms": 133.77402699995855,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 62.688231000038286,
+       "n": 24,
+       "z0": 0.0
+      }
+     ],
+     "qsim-fused": [
+      {
+       "circuit": "qft",
+       "ms": 4.4001589999993485,
+       "n": 10,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 9.358316000032119,
+       "n": 10,
+       "z0": 0.00010330257309845714
+      },
+      {
+       "circuit": "qft",
+       "ms": 7.054678999963926,
+       "n": 14,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 8.100527000010516,
+       "n": 14,
+       "z0": 0.3883588119530017
+      },
+      {
+       "circuit": "qft",
+       "ms": 8.824822000008226,
+       "n": 18,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 6.151574000000437,
+       "n": 18,
+       "z0": 0.6881505254614718
+      },
+      {
+       "circuit": "qft",
+       "ms": 10.94272299997101,
+       "n": 20,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 10.05730100001756,
+       "n": 20,
+       "z0": -0.0411339183623822
+      },
+      {
+       "circuit": "qft",
+       "ms": 33.406396000032146,
+       "n": 22,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 20.42799800000239,
+       "n": 22,
+       "z0": 0.0031918875404610162
+      },
+      {
+       "circuit": "qft",
+       "ms": 130.94998599996188,
+       "n": 24,
+       "z0": 0.0
+      },
+      {
+       "circuit": "random_d100",
+       "ms": 57.51796900000272,
+       "n": 24,
+       "z0": 0.0
+      }
+     ]
+    },
+    "sources": [
+     "bench/results/tesla-t4/b7_compare_aer-cpu.json",
+     "bench/results/tesla-t4/b7_compare_aer-cpu-nofusion.json",
+     "bench/results/tesla-t4/b7_compare_aer-gpu.json",
+     "bench/results/tesla-t4/b7_compare_aer-gpu-nofusion.json",
+     "bench/results/tesla-t4/b7_compare_custatevec.json",
+     "bench/results/tesla-t4/b7_compare_qsim.json",
+     "bench/results/tesla-t4/b7_compare_qsim-fused.json"
+    ]
+   },
+   "fusion": {
+    "n": 24,
+    "rows": [
+     {
+      "circuit": "qft",
+      "ms": 235.58428399996956,
+      "passes": 312,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 132.08487700001115,
+      "passes": 312,
+      "speedup": 1.7835825671393832,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "qft",
+      "ms": 132.0441070000129,
+      "passes": 312,
+      "speedup": 1.7841332669238055,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "qft",
+      "ms": 122.58064500002774,
+      "passes": 288,
+      "speedup": 1.9218717930544111,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "qft",
+      "ms": 187.160643000027,
+      "passes": 155,
+      "speedup": 1.2587276909490825,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "qft",
+      "ms": 1394.4829540000114,
+      "passes": 104,
+      "speedup": 0.16894023933688587,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "qft",
+      "ms": 2777.8926930000125,
+      "passes": 76,
+      "speedup": 0.08480683382537285,
+      "variant": "fused m=5"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 86.47553000002972,
+      "passes": 100,
+      "speedup": 1.0,
+      "variant": "unfused, general kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 60.284018999993805,
+      "passes": 100,
+      "speedup": 1.4344685612291146,
+      "variant": "unfused, specialised kernels"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 59.219184000028235,
+      "passes": 97,
+      "speedup": 1.4602621002003082,
+      "variant": "fused m=1"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 50.59679099997538,
+      "passes": 79,
+      "speedup": 1.7091109592320153,
+      "variant": "fused m=2"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 49.31311899997581,
+      "passes": 60,
+      "speedup": 1.7536009028362642,
+      "variant": "fused m=3"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 281.22807199997624,
+      "passes": 44,
+      "speedup": 0.30749252514178965,
+      "variant": "fused m=4"
+     },
+     {
+      "circuit": "random_d100",
+      "ms": 855.5362620000437,
+      "passes": 34,
+      "speedup": 0.10107757419641121,
+      "variant": "fused m=5"
+     }
+    ],
+    "source": "bench/results/tesla-t4/b5_fusion.json"
+   },
+   "machine": {
+    "compute_capability": "7.5",
+    "copy_64MiB_GBps": 235.9532035208404,
+    "cuda_runtime": 13000,
+    "date": "2026-11-27",
+    "driver": "580.178.04",
+    "env_source": "bench/results/tesla-t4/env.json",
+    "git_commit": "85221cd",
+    "key": "t4",
+    "memory": "15360 MiB",
+    "name": "Tesla T4",
+    "published_GBps": 320.0,
+    "published_source": "NVIDIA T4 Tensor Core product brief (2020): 'up to 320 GB/s'",
+    "python": "3.13.16"
+   },
+   "precision": {
+    "gpu_during": {
+     "mem_mhz_max": 5000.0,
+     "mem_mhz_min": 405.0,
+     "n_samples": 769,
+     "power_limit_w": 70.0,
+     "power_w_max": 71.23,
+     "reasons_seen": [
+      "gpu_idle",
+      "sw_power_cap"
+     ],
+     "sm_mhz_max": 1590.0,
+     "sm_mhz_min": 300.0,
+     "temp_c_max": 81.0
+    },
+    "max_complex64_error": 1.1275380441905127e-07,
+    "recheck": [
+     {
+      "c128_ms": 0.14409750699996948,
+      "c64_ms": 0.07297775149345398,
+      "n": 20,
+      "op": "copy",
+      "ratio": 1.97454024070466
+     },
+     {
+      "c128_ms": 0.14467200636863708,
+      "c64_ms": 0.0703200027346611,
+      "n": 20,
+      "op": "x",
+      "ratio": 2.0573378945181338
+     },
+     {
+      "c128_ms": 0.13934899866580963,
+      "c64_ms": 0.07017850130796432,
+      "n": 20,
+      "op": "rz",
+      "ratio": 1.985636570583125
+     },
+     {
+      "c128_ms": 0.14689800143241882,
+      "c64_ms": 0.0702742487192154,
+      "n": 20,
+      "op": "h",
+      "ratio": 2.090353210595788
+     },
+     {
+      "c128_ms": 0.14469024538993835,
+      "c64_ms": 0.06985799968242645,
+      "n": 20,
+      "op": "h_target0",
+      "ratio": 2.0712051024606817
+     },
+     {
+      "c128_ms": 0.576744019985199,
+      "c64_ms": 0.28723201155662537,
+      "n": 22,
+      "op": "copy",
+      "ratio": 2.007937823014893
+     },
+     {
+      "c128_ms": 0.5770459771156311,
+      "c64_ms": 0.2833220064640045,
+      "n": 22,
+      "op": "x",
+      "ratio": 2.0367142825135387
+     },
+     {
+      "c128_ms": 0.5570949912071228,
+      "c64_ms": 0.27423998713493347,
+      "n": 22,
+      "op": "rz",
+      "ratio": 2.031414153082705
+     },
+     {
+      "c128_ms": 0.5753650069236755,
+      "c64_ms": 0.2828119993209839,
+      "n": 22,
+      "op": "h",
+      "ratio": 2.0344434051776283
+     },
+     {
+      "c128_ms": 0.5700500011444092,
+      "c64_ms": 0.2795400023460388,
+      "n": 22,
+      "op": "h_target0",
+      "ratio": 2.0392430291202186
+     },
+     {
+      "c128_ms": 2.294015884399414,
+      "c64_ms": 1.1503440141677856,
+      "n": 24,
+      "op": "copy",
+      "ratio": 1.994199870774323
+     },
+     {
+      "c128_ms": 2.312448024749756,
+      "c64_ms": 1.1334960460662842,
+      "n": 24,
+      "op": "x",
+      "ratio": 2.0401024183321494
+     },
+     {
+      "c128_ms": 2.236788034439087,
+      "c64_ms": 1.0887680053710938,
+      "n": 24,
+      "op": "rz",
+      "ratio": 2.05442116539483
+     },
+     {
+      "c128_ms": 2.288252115249634,
+      "c64_ms": 1.1379200220108032,
+      "n": 24,
+      "op": "h",
+      "ratio": 2.010907683306331
+     },
+     {
+      "c128_ms": 2.2695960998535156,
+      "c64_ms": 1.1241639852523804,
+      "n": 24,
+      "op": "h_target0",
+      "ratio": 2.018919063079556
+     },
+     {
+      "c128_ms": 9.217162450154623,
+      "c64_ms": 4.590933481852214,
+      "n": 26,
+      "op": "copy",
+      "ratio": 2.007688084915566
+     },
+     {
+      "c128_ms": 9.263786951700846,
+      "c64_ms": 4.587445259094238,
+      "n": 26,
+      "op": "x",
+      "ratio": 2.0193782003907597
+     },
+     {
+      "c128_ms": 9.15343983968099,
+      "c64_ms": 4.4680531819661455,
+      "n": 26,
+      "op": "rz",
+      "ratio": 2.048641649259211
+     },
+     {
+      "c128_ms": 9.202837626139322,
+      "c64_ms": 4.559754689534505,
+      "n": 26,
+      "op": "h",
+      "ratio": 2.0182747215023578
+     },
+     {
+      "c128_ms": 9.118357340494791,
+      "c64_ms": 4.528106689453125,
+      "n": 26,
+      "op": "h_target0",
+      "ratio": 2.0137240497741113
+     }
+    ],
+    "rounds": 5,
+    "sources": [
+     "bench/results/tesla-t4/b6_precision.json",
+     "bench/results/tesla-t4/b6_recheck.json"
+    ]
+   },
+   "scaling": {
+    "dtype": "complex64",
+    "gate": "h",
+    "rows": [
+     {
+      "GBps": 1.0350404259507953,
+      "ms": 0.015829333414634068,
+      "n": 10
+     },
+     {
+      "GBps": 1.8461538669598132,
+      "ms": 0.017749333133300144,
+      "n": 11
+     },
+     {
+      "GBps": 4.023575675925357,
+      "ms": 0.01628799984852473,
+      "n": 12
+     },
+     {
+      "GBps": 7.651307571417357,
+      "ms": 0.017130666722853977,
+      "n": 13
+     },
+     {
+      "GBps": 14.464979272590757,
+      "ms": 0.018122666825850803,
+      "n": 14
+     },
+     {
+      "GBps": 30.720000776052498,
+      "ms": 0.0170666662355264,
+      "n": 15
+     },
+     {
+      "GBps": 58.864669709310114,
+      "ms": 0.01781333362062772,
+      "n": 16
+     },
+     {
+      "GBps": 134.75530723102983,
+      "ms": 0.015562667200962702,
+      "n": 17
+     },
+     {
+      "GBps": 266.40651368419344,
+      "ms": 0.015743999431530636,
+      "n": 18
+     },
+     {
+      "GBps": 343.8705800127942,
+      "ms": 0.02439466615517934,
+      "n": 19
+     },
+     {
+      "GBps": 219.39796733731714,
+      "ms": 0.07646933197975159,
+      "n": 20
+     },
+     {
+      "GBps": 228.98005808583122,
+      "ms": 0.14653866489728293,
+      "n": 21
+     },
+     {
+      "GBps": 230.2201449580627,
+      "ms": 0.29149866104125977,
+      "n": 22
+     },
+     {
+      "GBps": 232.4916260144964,
+      "ms": 0.5773013432820638,
+      "n": 23
+     },
+     {
+      "GBps": 233.0384737070784,
+      "ms": 1.1518932978312175,
+      "n": 24
+     },
+     {
+      "GBps": 233.70936027811476,
+      "ms": 2.297173341115316,
+      "n": 25
+     },
+     {
+      "GBps": 234.30229115208746,
+      "ms": 4.582720120747884,
+      "n": 26
+     },
+     {
+      "GBps": 231.9818277471684,
+      "ms": 9.257120132446289,
+      "n": 27
+     },
+     {
+      "GBps": 231.21003147336268,
+      "ms": 18.57604217529297,
+      "n": 28
+     },
+     {
+      "GBps": 229.37900879546854,
+      "ms": 37.44865163167318,
+      "n": 29
+     },
+     {
+      "GBps": 226.05522197697528,
+      "ms": 75.99855041503906,
+      "n": 30
+     }
+    ],
+    "source": "bench/results/tesla-t4/b2_scaling_complex64.json"
+   },
+   "specialised": {
+    "n": 26,
+    "rows": [
+     {
+      "case": "h (general both ways)",
+      "general_ms": 4.579327901204427,
+      "specialised_ms": 4.581472078959147,
+      "speedup": 0.9995319893436505,
+      "touched": 1.0
+     },
+     {
+      "case": "x",
+      "general_ms": 4.586463928222656,
+      "specialised_ms": 4.5964053471883135,
+      "speedup": 0.9978371317987134,
+      "touched": 1.0
+     },
+     {
+      "case": "z",
+      "general_ms": 4.582325299580892,
+      "specialised_ms": 2.20357338587443,
+      "speedup": 2.0794974784842557,
+      "touched": 0.5
+     },
+     {
+      "case": "t",
+      "general_ms": 4.579274813334147,
+      "specialised_ms": 2.2029226620992026,
+      "speedup": 2.078726998509552,
+      "touched": 0.5
+     },
+     {
+      "case": "rz",
+      "general_ms": 4.581376075744629,
+      "specialised_ms": 4.4822187423706055,
+      "speedup": 1.0221223771246781,
+      "touched": 1.0
+     },
+     {
+      "case": "cx",
+      "general_ms": 2.2702186902364097,
+      "specialised_ms": 2.2773760159810386,
+      "speedup": 0.9968572050928771,
+      "touched": 0.5
+     },
+     {
+      "case": "cz",
+      "general_ms": 2.2695253690083823,
+      "specialised_ms": 1.0963626702626545,
+      "speedup": 2.0700498389503488,
+      "touched": 0.25
+     },
+     {
+      "case": "cp",
+      "general_ms": 2.2644054094950357,
+      "specialised_ms": 1.0956799983978271,
+      "speedup": 2.066666739199577,
+      "touched": 0.25
+     },
+     {
+      "case": "ccx",
+      "general_ms": 1.1291306813557942,
+      "specialised_ms": 1.1359573205312092,
+      "speedup": 0.9939904087486116,
+      "touched": 0.25
+     },
+     {
+      "case": "swap",
+      "general_ms": 4.496042569478353,
+      "specialised_ms": 2.272202650705973,
+      "speedup": 1.9787154847660409,
+      "touched": 0.5
+     },
+     {
+      "case": "mcz (all other qubits control)",
+      "general_ms": 0.02183466653029124,
+      "specialised_ms": 0.016458666572968166,
+      "speedup": 1.3266364218200188,
+      "touched": 1.4901161193847656e-08
+     }
+    ],
+    "source": "bench/results/tesla-t4/b4_specialised.json"
+   }
+  }
+ },
+ "headlines": {
+  "best_fusion_qft": {
+   "speedup": 1.9218717930544111,
+   "variant": "fused m=2"
+  },
+  "best_fusion_random": {
+   "speedup": 1.7536009028362642,
+   "variant": "fused m=3"
+  },
+  "doubling_ratio_29_to_30": 2.029406857222098,
+  "h_GBps_n30": 226.05522197697528,
+  "h_fraction_of_copy": [
+   1.0158108766953284,
+   1.0240348244826971
+  ],
+  "h_fraction_of_published": 0.7321946598502733,
+  "h_ms_n30": 75.99855041503906,
+  "max_qubits_c128": 29,
+  "max_qubits_c64": 30,
+  "phase_gate_speedup": 2.0794974784842557,
+  "published_GBps": 320.0,
+  "sources": [
+   "bench/results/tesla-t4/b2_scaling_complex64.json",
+   "bench/results/tesla-t4/b3_efficiency_general.json",
+   "bench/results/tesla-t4/b4_specialised.json",
+   "bench/results/tesla-t4/b5_fusion.json",
+   "bench/results/tesla-t4/b8_scale_complex64.json"
+  ]
+ },
+ "schema": 1,
+ "vqe": {
+  "h2": [
+   {
+    "backend": "numpy",
+    "dtype": null,
+    "label": "H₂, NumPy, complex128 (RTX 3050 Laptop host)",
+    "max_abs_error": 1.4028012085276487e-10,
+    "max_abs_error_vs_fci": null,
+    "minimum": {
+     "bond_length": 0.75,
+     "energy": -1.1371170672766047
+    },
+    "points": [
+     {
+      "R": 0.3,
+      "exact": -0.6018037107656873,
+      "fci": -0.6018037107656871,
+      "hf": -0.5938277585357272,
+      "vqe": -0.6018037106254072
+     },
+     {
+      "R": 0.35,
+      "exact": -0.7892693924044125,
+      "fci": -0.7892693924044141,
+      "hf": -0.7804549020715259,
+      "vqe": -0.7892693922658172
+     },
+     {
+      "R": 0.4,
+      "exact": -0.914149704627083,
+      "fci": -0.9141497046270843,
+      "hf": -0.9043613941635389,
+      "vqe": -0.9141497044980815
+     },
+     {
+      "R": 0.45,
+      "exact": -0.9984155960160174,
+      "fci": -0.9984155960160188,
+      "hf": -0.9875131377072344,
+      "vqe": -0.9984155958976537
+     },
+     {
+      "R": 0.5,
+      "exact": -1.0551597944706235,
+      "fci": -1.0551597944706248,
+      "hf": -1.042996274540095,
+      "vqe": -1.0551597943624076
+     },
+     {
+      "R": 0.55,
+      "exact": -1.092629906745105,
+      "fci": -1.0926299067451062,
+      "hf": -1.0790507361774564,
+      "vqe": -1.0926299066462537
+     },
+     {
+      "R": 0.6,
+      "exact": -1.1162860068695402,
+      "fci": -1.11628600686954,
+      "hf": -1.1011282422677013,
+      "vqe": -1.116286006779236
+     },
+     {
+      "R": 0.65,
+      "exact": -1.1299047843229126,
+      "fci": -1.129904784322913,
+      "hf": -1.1129965456691677,
+      "vqe": -1.1299047842403735
+     },
+     {
+      "R": 0.7,
+      "exact": -1.1361894540659223,
+      "fci": -1.1361894540659225,
+      "hf": -1.117349034990279,
+      "vqe": -1.1361894539904196
+     },
+     {
+      "R": 0.75,
+      "exact": -1.1371170673457307,
+      "fci": -1.1371170673457316,
+      "hf": -1.1161514489386022,
+      "vqe": -1.1371170672766047
+     },
+     {
+      "R": 0.8,
+      "exact": -1.1341476666770949,
+      "fci": -1.1341476666770953,
+      "hf": -1.1108503974765949,
+      "vqe": -1.1341476666137535
+     },
+     {
+      "R": 0.85,
+      "exact": -1.1283618784581106,
+      "fci": -1.1283618784581102,
+      "hf": -1.1025105539245945,
+      "vqe": -1.1283618784000424
+     },
+     {
+      "R": 0.9,
+      "exact": -1.120560281299988,
+      "fci": -1.1205602812999886,
+      "hf": -1.091914041020057,
+      "vqe": -1.120560281246752
+     },
+     {
+      "R": 0.95,
+      "exact": -1.1113394177361502,
+      "fci": -1.1113394177361506,
+      "hf": -1.0796369282103724,
+      "vqe": -1.1113394176873619
+     },
+     {
+      "R": 1.0,
+      "exact": -1.101150330232619,
+      "fci": -1.1011503302326187,
+      "hf": -1.0661086493179366,
+      "vqe": -1.1011503301879513
+     },
+     {
+      "R": 1.05,
+      "exact": -1.0903421765127628,
+      "fci": -1.0903421765127623,
+      "hf": -1.051656755646838,
+      "vqe": -1.0903421764719168
+     },
+     {
+      "R": 1.1,
+      "exact": -1.079192944969075,
+      "fci": -1.0791929449690747,
+      "hf": -1.0365388750291795,
+      "vqe": -1.0791929449317763
+     },
+     {
+      "R": 1.15,
+      "exact": -1.0679296589128593,
+      "fci": -1.067929658912859,
+      "hf": -1.0209641435798942,
+      "vqe": -1.0679296588788467
+     },
+     {
+      "R": 1.2,
+      "exact": -1.0567407463052572,
+      "fci": -1.0567407463052567,
+      "hf": -1.005106706568489,
+      "vqe": -1.0567407462742568
+     },
+     {
+      "R": 1.25,
+      "exact": -1.0457831445498016,
+      "fci": -1.0457831445498016,
+      "hf": -0.9891138140908916,
+      "vqe": -1.045783144521544
+     },
+     {
+      "R": 1.3,
+      "exact": -1.0351862664342542,
+      "fci": -1.0351862664342542,
+      "hf": -0.9731106157775778,
+      "vqe": -1.03518626640845
+     },
+     {
+      "R": 1.35,
+      "exact": -1.0250543624687882,
+      "fci": -1.0250543624687882,
+      "hf": -0.95720317507473,
+      "vqe": -1.0250543624451436
+     },
+     {
+      "R": 1.4,
+      "exact": -1.0154682492882448,
+      "fci": -1.0154682492882448,
+      "hf": -0.9414806547077981,
+      "vqe": -1.01546824926646
+     },
+     {
+      "R": 1.45,
+      "exact": -1.0064869318291216,
+      "fci": -1.0064869318291216,
+      "hf": -0.9260171757381511,
+      "vqe": -1.0064869318088878
+     },
+     {
+      "R": 1.5,
+      "exact": -0.9981493534714101,
+      "fci": -0.9981493534714101,
+      "hf": -0.9108735545943865,
+      "vqe": -0.9981493534524336
+     },
+     {
+      "R": 1.55,
+      "exact": -0.9904763409366261,
+      "fci": -0.9904763409366264,
+      "hf": -0.896098958324941,
+      "vqe": -0.9904763409186184
+     },
+     {
+      "R": 1.6,
+      "exact": -0.9834727290331731,
+      "fci": -0.9834727290331735,
+      "hf": -0.8817324499460564,
+      "vqe": -0.9834727290158722
+     },
+     {
+      "R": 1.65,
+      "exact": -0.9771296161660872,
+      "fci": -0.977129616166087,
+      "hf": -0.8678043840012173,
+      "vqe": -0.9771296161492499
+     },
+     {
+      "R": 1.7,
+      "exact": -0.9714266884583406,
+      "fci": -0.9714266884583406,
+      "hf": -0.854337626951292,
+      "vqe": -0.9714266884417491
+     },
+     {
+      "R": 1.75,
+      "exact": -0.9663345447803094,
+      "fci": -0.9663345447803093,
+      "hf": -0.841348598454279,
+      "vqe": -0.9663345447637773
+     },
+     {
+      "R": 1.8,
+      "exact": -0.9618169527925806,
+      "fci": -0.9618169527925807,
+      "hf": -0.8288481479269775,
+      "vqe": -0.9618169527759536
+     },
+     {
+      "R": 1.85,
+      "exact": -0.9578329678685792,
+      "fci": -0.9578329678685787,
+      "hf": -0.8168422922508728,
+      "vqe": -0.9578329678517347
+     },
+     {
+      "R": 1.9,
+      "exact": -0.9543388539987279,
+      "fci": -0.9543388539987279,
+      "hf": -0.8053328448932777,
+      "vqe": -0.9543388539815761
+     },
+     {
+      "R": 1.95,
+      "exact": -0.9512897588020883,
+      "fci": -0.9512897588020881,
+      "hf": -0.7943179655149313,
+      "vqe": -0.9512897587845675
+     },
+     {
+      "R": 2.0,
+      "exact": -0.948641112176186,
+      "fci": -0.9486411121761853,
+      "hf": -0.7837926542773528,
+      "vqe": -0.9486411121582631
+     },
+     {
+      "R": 2.05,
+      "exact": -0.9463497373256127,
+      "fci": -0.9463497373256123,
+      "hf": -0.7737492084058434,
+      "vqe": -0.9463497373072792
+     },
+     {
+      "R": 2.1,
+      "exact": -0.9443746811197424,
+      "fci": -0.9443746811197424,
+      "hf": -0.7641776516167973,
+      "vqe": -0.9443746811010033
+     },
+     {
+      "R": 2.15,
+      "exact": -0.9426777856962745,
+      "fci": -0.9426777856962744,
+      "hf": -0.7550661408488436,
+      "vqe": -0.9426777856771477
+     },
+     {
+      "R": 2.2,
+      "exact": -0.9412240336932619,
+      "fci": -0.9412240336932618,
+      "hf": -0.746401349991159,
+      "vqe": -0.9412240336737746
+     },
+     {
+      "R": 2.25,
+      "exact": -0.9399817052005897,
+      "fci": -0.9399817052005892,
+      "hf": -0.7381688272448945,
+      "vqe": -0.9399817051807706
+     },
+     {
+      "R": 2.3,
+      "exact": -0.9389223859872747,
+      "fci": -0.9389223859872744,
+      "hf": -0.7303533213548867,
+      "vqe": -0.9389223859671523
+     },
+     {
+      "R": 2.35,
+      "exact": -0.9380208647377861,
+      "fci": -0.9380208647377853,
+      "hf": -0.7229390719684007,
+      "vqe": -0.9380208647173917
+     },
+     {
+      "R": 2.4,
+      "exact": -0.9372549530096292,
+      "fci": -0.937254953009629,
+      "hf": -0.7159100604538067,
+      "vqe": -0.9372549529889865
+     },
+     {
+      "R": 2.45,
+      "exact": -0.9366052564161931,
+      "fci": -0.9366052564161932,
+      "hf": -0.7092502192393472,
+      "vqe": -0.9366052563953259
+     },
+     {
+      "R": 2.5,
+      "exact": -0.9360549199556061,
+      "fci": -0.9360549199556059,
+      "hf": -0.7029435997235269,
+      "vqe": -0.9360549199345367
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_h2_4q_numpy.json",
+    "wall_seconds": 10.239852609000081
+   },
+   {
+    "backend": "cuda",
+    "dtype": null,
+    "label": "H₂, GPU, complex64 (Tesla T4)",
+    "max_abs_error": 7.341841671426597e-05,
+    "max_abs_error_vs_fci": null,
+    "minimum": {
+     "bond_length": 0.75,
+     "energy": -1.1371163412549627
+    },
+    "points": [
+     {
+      "R": 0.3,
+      "exact": -0.6018037107656873,
+      "fci": -0.6018037107656871,
+      "hf": -0.5938277585357272,
+      "vqe": -0.601801536772194
+     },
+     {
+      "R": 0.35,
+      "exact": -0.7892693924044125,
+      "fci": -0.7892693924044141,
+      "hf": -0.7804549020715259,
+      "vqe": -0.7892669944211151
+     },
+     {
+      "R": 0.4,
+      "exact": -0.914149704627083,
+      "fci": -0.9141497046270843,
+      "hf": -0.9043613941635389,
+      "vqe": -0.9141360691803418
+     },
+     {
+      "R": 0.45,
+      "exact": -0.9984155960160174,
+      "fci": -0.9984155960160188,
+      "hf": -0.9875131377072344,
+      "vqe": -0.9984046524089479
+     },
+     {
+      "R": 0.5,
+      "exact": -1.0551597944706235,
+      "fci": -1.0551597944706248,
+      "hf": -1.042996274540095,
+      "vqe": -1.055144384706729
+     },
+     {
+      "R": 0.55,
+      "exact": -1.092629906745105,
+      "fci": -1.0926299067451062,
+      "hf": -1.0790507361774564,
+      "vqe": -1.0926262529502029
+     },
+     {
+      "R": 0.6,
+      "exact": -1.1162860068695402,
+      "fci": -1.11628600686954,
+      "hf": -1.1011282422677013,
+      "vqe": -1.1162823572214735
+     },
+     {
+      "R": 0.65,
+      "exact": -1.1299047843229126,
+      "fci": -1.129904784322913,
+      "hf": -1.1129965456691677,
+      "vqe": -1.1299031800569335
+     },
+     {
+      "R": 0.7,
+      "exact": -1.1361894540659223,
+      "fci": -1.1361894540659225,
+      "hf": -1.117349034990279,
+      "vqe": -1.1361810257781892
+     },
+     {
+      "R": 0.75,
+      "exact": -1.1371170673457307,
+      "fci": -1.1371170673457316,
+      "hf": -1.1161514489386022,
+      "vqe": -1.1371163412549627
+     },
+     {
+      "R": 0.8,
+      "exact": -1.1341476666770949,
+      "fci": -1.1341476666770953,
+      "hf": -1.1108503974765949,
+      "vqe": -1.1341389095112102
+     },
+     {
+      "R": 0.85,
+      "exact": -1.1283618784581106,
+      "fci": -1.1283618784581102,
+      "hf": -1.1025105539245945,
+      "vqe": -1.1283543565400749
+     },
+     {
+      "R": 0.9,
+      "exact": -1.120560281299988,
+      "fci": -1.1205602812999886,
+      "hf": -1.091914041020057,
+      "vqe": -1.120548992195886
+     },
+     {
+      "R": 0.95,
+      "exact": -1.1113394177361502,
+      "fci": -1.1113394177361506,
+      "hf": -1.0796369282103724,
+      "vqe": -1.1113362570654215
+     },
+     {
+      "R": 1.0,
+      "exact": -1.101150330232619,
+      "fci": -1.1011503302326187,
+      "hf": -1.0661086493179366,
+      "vqe": -1.1011443324041528
+     },
+     {
+      "R": 1.05,
+      "exact": -1.0903421765127628,
+      "fci": -1.0903421765127623,
+      "hf": -1.051656755646838,
+      "vqe": -1.090335996198518
+     },
+     {
+      "R": 1.1,
+      "exact": -1.079192944969075,
+      "fci": -1.0791929449690747,
+      "hf": -1.0365388750291795,
+      "vqe": -1.0791851554318306
+     },
+     {
+      "R": 1.15,
+      "exact": -1.0679296589128593,
+      "fci": -1.067929658912859,
+      "hf": -1.0209641435798942,
+      "vqe": -1.0679232966300647
+     },
+     {
+      "R": 1.2,
+      "exact": -1.0567407463052572,
+      "fci": -1.0567407463052567,
+      "hf": -1.005106706568489,
+      "vqe": -1.0567180884042653
+     },
+     {
+      "R": 1.25,
+      "exact": -1.0457831445498016,
+      "fci": -1.0457831445498016,
+      "hf": -0.9891138140908916,
+      "vqe": -1.0457671437295075
+     },
+     {
+      "R": 1.3,
+      "exact": -1.0351862664342542,
+      "fci": -1.0351862664342542,
+      "hf": -0.9731106157775778,
+      "vqe": -1.0351780000650295
+     },
+     {
+      "R": 1.35,
+      "exact": -1.0250543624687882,
+      "fci": -1.0250543624687882,
+      "hf": -0.95720317507473,
+      "vqe": -1.0250367749169247
+     },
+     {
+      "R": 1.4,
+      "exact": -1.0154682492882448,
+      "fci": -1.0154682492882448,
+      "hf": -0.9414806547077981,
+      "vqe": -1.015442097906439
+     },
+     {
+      "R": 1.45,
+      "exact": -1.0064869318291216,
+      "fci": -1.0064869318291216,
+      "hf": -0.9260171757381511,
+      "vqe": -1.006484517324875
+     },
+     {
+      "R": 1.5,
+      "exact": -0.9981493534714101,
+      "fci": -0.9981493534714101,
+      "hf": -0.9108735545943865,
+      "vqe": -0.998125158183383
+     },
+     {
+      "R": 1.55,
+      "exact": -0.9904763409366261,
+      "fci": -0.9904763409366264,
+      "hf": -0.896098958324941,
+      "vqe": -0.9904624544498666
+     },
+     {
+      "R": 1.6,
+      "exact": -0.9834727290331731,
+      "fci": -0.9834727290331735,
+      "hf": -0.8817324499460564,
+      "vqe": -0.9834642688858817
+     },
+     {
+      "R": 1.65,
+      "exact": -0.9771296161660872,
+      "fci": -0.977129616166087,
+      "hf": -0.8678043840012173,
+      "vqe": -0.9771208856813415
+     },
+     {
+      "R": 1.7,
+      "exact": -0.9714266884583406,
+      "fci": -0.9714266884583406,
+      "hf": -0.854337626951292,
+      "vqe": -0.9714173344352386
+     },
+     {
+      "R": 1.75,
+      "exact": -0.9663345447803094,
+      "fci": -0.9663345447803093,
+      "hf": -0.841348598454279,
+      "vqe": -0.966331950107084
+     },
+     {
+      "R": 1.8,
+      "exact": -0.9618169527925806,
+      "fci": -0.9618169527925807,
+      "hf": -0.8288481479269775,
+      "vqe": -0.9618127438117614
+     },
+     {
+      "R": 1.85,
+      "exact": -0.9578329678685792,
+      "fci": -0.9578329678685787,
+      "hf": -0.8168422922508728,
+      "vqe": -0.9578223581429193
+     },
+     {
+      "R": 1.9,
+      "exact": -0.9543388539987279,
+      "fci": -0.9543388539987279,
+      "hf": -0.8053328448932777,
+      "vqe": -0.9543343451185278
+     },
+     {
+      "R": 1.95,
+      "exact": -0.9512897588020883,
+      "fci": -0.9512897588020881,
+      "hf": -0.7943179655149313,
+      "vqe": -0.951286861264873
+     },
+     {
+      "R": 2.0,
+      "exact": -0.948641112176186,
+      "fci": -0.9486411121761853,
+      "hf": -0.7837926542773528,
+      "vqe": -0.9486305720290018
+     },
+     {
+      "R": 2.05,
+      "exact": -0.9463497373256127,
+      "fci": -0.9463497373256123,
+      "hf": -0.7737492084058434,
+      "vqe": -0.9463270463530803
+     },
+     {
+      "R": 2.1,
+      "exact": -0.9443746811197424,
+      "fci": -0.9443746811197424,
+      "hf": -0.7641776516167973,
+      "vqe": -0.9443675422213132
+     },
+     {
+      "R": 2.15,
+      "exact": -0.9426777856962745,
+      "fci": -0.9426777856962744,
+      "hf": -0.7550661408488436,
+      "vqe": -0.9426553343267366
+     },
+     {
+      "R": 2.2,
+      "exact": -0.9412240336932619,
+      "fci": -0.9412240336932618,
+      "hf": -0.746401349991159,
+      "vqe": -0.9412178671312597
+     },
+     {
+      "R": 2.25,
+      "exact": -0.9399817052005897,
+      "fci": -0.9399817052005892,
+      "hf": -0.7381688272448945,
+      "vqe": -0.9399800482472416
+     },
+     {
+      "R": 2.3,
+      "exact": -0.9389223859872747,
+      "fci": -0.9389223859872744,
+      "hf": -0.7303533213548867,
+      "vqe": -0.938913874869343
+     },
+     {
+      "R": 2.35,
+      "exact": -0.9380208647377861,
+      "fci": -0.9380208647377853,
+      "hf": -0.7229390719684007,
+      "vqe": -0.9380169369989756
+     },
+     {
+      "R": 2.4,
+      "exact": -0.9372549530096292,
+      "fci": -0.937254953009629,
+      "hf": -0.7159100604538067,
+      "vqe": -0.9372456656056322
+     },
+     {
+      "R": 2.45,
+      "exact": -0.9366052564161931,
+      "fci": -0.9366052564161932,
+      "hf": -0.7092502192393472,
+      "vqe": -0.9365318379994788
+     },
+     {
+      "R": 2.5,
+      "exact": -0.9360549199556061,
+      "fci": -0.9360549199556059,
+      "hf": -0.7029435997235269,
+      "vqe": -0.9360528656923566
+     }
+    ],
+    "source": "bench/results/tesla-t4/vqe_h2_4q_cuda.json",
+    "wall_seconds": 33.726245666999944
+   }
+  ],
+  "lih": [
+   {
+    "backend": "numpy",
+    "dtype": null,
+    "label": "LiH, NumPy, complex128",
+    "max_abs_error": 1.717017639180085e-10,
+    "max_abs_error_vs_fci": 0.002217877538059021,
+    "minimum": {
+     "bond_length": 1.6,
+     "energy": -7.881072043899743
+    },
+    "points": [
+     {
+      "R": 1.0,
+      "exact": -7.782242402637356,
+      "fci": -7.784460280031207,
+      "hf": -7.767362135748566,
+      "vqe": -7.782242402493148
+     },
+     {
+      "R": 1.1,
+      "exact": -7.823599276363046,
+      "fci": -7.825536957802452,
+      "hf": -7.808743176493419,
+      "vqe": -7.823599276221751
+     },
+     {
+      "R": 1.2,
+      "exact": -7.850698377596121,
+      "fci": -7.852430853195902,
+      "hf": -7.835615825556917,
+      "vqe": -7.850698377491002
+     },
+     {
+      "R": 1.3,
+      "exact": -7.867563290088019,
+      "fci": -7.869139976352011,
+      "hf": -7.851953857956758,
+      "vqe": -7.867563289947761
+     },
+     {
+      "R": 1.4,
+      "exact": -7.877001491849889,
+      "fci": -7.878453652277139,
+      "hf": -7.860538661021138,
+      "vqe": -7.877001491723455
+     },
+     {
+      "R": 1.5,
+      "exact": -7.881015715647125,
+      "fci": -7.8823622867987,
+      "hf": -7.86335762153512,
+      "vqe": -7.881015715523692
+     },
+     {
+      "R": 1.6,
+      "exact": -7.881072044031088,
+      "fci": -7.882324378883465,
+      "hf": -7.86186476980865,
+      "vqe": -7.881072043899743
+     },
+     {
+      "R": 1.7,
+      "exact": -7.878268167585195,
+      "fci": -7.879433516564234,
+      "hf": -7.857144960203826,
+      "vqe": -7.878268167475467
+     },
+     {
+      "R": 1.8,
+      "exact": -7.873440293133008,
+      "fci": -7.874524024991289,
+      "hf": -7.850018697166806,
+      "vqe": -7.873440293029144
+     },
+     {
+      "R": 1.9,
+      "exact": -7.867233964816172,
+      "fci": -7.868240793853758,
+      "hf": -7.841112040771401,
+      "vqe": -7.867233964698883
+     },
+     {
+      "R": 2.0,
+      "exact": -7.8601532073788585,
+      "fci": -7.861087772481415,
+      "hf": -7.830905584637071,
+      "vqe": -7.860153207245966
+     },
+     {
+      "R": 2.1,
+      "exact": -7.852595827876781,
+      "fci": -7.853462905056407,
+      "hf": -7.819770257777709,
+      "vqe": -7.852595827742062
+     },
+     {
+      "R": 2.2,
+      "exact": -7.844879093009741,
+      "fci": -7.845683623196647,
+      "hf": -7.807994369272979,
+      "vqe": -7.844879092875935
+     },
+     {
+      "R": 2.3,
+      "exact": -7.837257967615467,
+      "fci": -7.838005002629201,
+      "hf": -7.79580448381763,
+      "vqe": -7.837257967462939
+     },
+     {
+      "R": 2.4,
+      "exact": -7.829937002623247,
+      "fci": -7.8306316244240435,
+      "hf": -7.783381627155393,
+      "vqe": -7.829937002451545
+     },
+     {
+      "R": 2.5,
+      "exact": -7.823076642133836,
+      "fci": -7.823723883467546,
+      "hf": -7.770873669221904,
+      "vqe": -7.823076642044311
+     },
+     {
+      "R": 2.6,
+      "exact": -7.816795150473321,
+      "fci": -7.817399927449171,
+      "hf": -7.7584043990496125,
+      "vqe": -7.816795150364143
+     },
+     {
+      "R": 2.7,
+      "exact": -7.811168284807795,
+      "fci": -7.811735339124342,
+      "hf": -7.74607970736098,
+      "vqe": -7.811168284721152
+     },
+     {
+      "R": 2.8,
+      "exact": -7.806229559714049,
+      "fci": -7.806763402564216,
+      "hf": -7.733991340166294,
+      "vqe": -7.806229559637785
+     },
+     {
+      "R": 2.9,
+      "exact": -7.80197360233085,
+      "fci": -7.802478452842518,
+      "hf": -7.722218783149366,
+      "vqe": -7.801973602197663
+     },
+     {
+      "R": 3.0,
+      "exact": -7.798363430935107,
+      "fci": -7.798843159502393,
+      "hf": -7.710829900217227,
+      "vqe": -7.798363430780385
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_numpy.json",
+    "wall_seconds": 51.06978026799993
+   },
+   {
+    "backend": "cuda",
+    "dtype": "complex128",
+    "label": "LiH, GPU, complex128 (RTX 3050 Laptop)",
+    "max_abs_error": 1.715720898687323e-10,
+    "max_abs_error_vs_fci": 0.0022178775381149762,
+    "minimum": {
+     "bond_length": 1.6,
+     "energy": -7.88107204389977
+    },
+    "points": [
+     {
+      "R": 1.0,
+      "exact": -7.782242402637356,
+      "fci": -7.784460280031207,
+      "hf": -7.767362135748566,
+      "vqe": -7.782242402493092
+     },
+     {
+      "R": 1.1,
+      "exact": -7.823599276363046,
+      "fci": -7.825536957802452,
+      "hf": -7.808743176493419,
+      "vqe": -7.823599276221808
+     },
+     {
+      "R": 1.2,
+      "exact": -7.850698377596121,
+      "fci": -7.852430853195902,
+      "hf": -7.835615825556917,
+      "vqe": -7.8506983774909935
+     },
+     {
+      "R": 1.3,
+      "exact": -7.867563290088019,
+      "fci": -7.869139976352011,
+      "hf": -7.851953857956758,
+      "vqe": -7.867563289947744
+     },
+     {
+      "R": 1.4,
+      "exact": -7.877001491849889,
+      "fci": -7.878453652277139,
+      "hf": -7.860538661021138,
+      "vqe": -7.877001491723447
+     },
+     {
+      "R": 1.5,
+      "exact": -7.881015715647125,
+      "fci": -7.8823622867987,
+      "hf": -7.86335762153512,
+      "vqe": -7.881015715523821
+     },
+     {
+      "R": 1.6,
+      "exact": -7.881072044031088,
+      "fci": -7.882324378883465,
+      "hf": -7.86186476980865,
+      "vqe": -7.88107204389977
+     },
+     {
+      "R": 1.7,
+      "exact": -7.878268167585195,
+      "fci": -7.879433516564234,
+      "hf": -7.857144960203826,
+      "vqe": -7.878268167475563
+     },
+     {
+      "R": 1.8,
+      "exact": -7.873440293133008,
+      "fci": -7.874524024991289,
+      "hf": -7.850018697166806,
+      "vqe": -7.873440293029074
+     },
+     {
+      "R": 1.9,
+      "exact": -7.867233964816172,
+      "fci": -7.868240793853758,
+      "hf": -7.841112040771401,
+      "vqe": -7.867233964698933
+     },
+     {
+      "R": 2.0,
+      "exact": -7.8601532073788585,
+      "fci": -7.861087772481415,
+      "hf": -7.830905584637071,
+      "vqe": -7.860153207246007
+     },
+     {
+      "R": 2.1,
+      "exact": -7.852595827876781,
+      "fci": -7.853462905056407,
+      "hf": -7.819770257777709,
+      "vqe": -7.852595827741935
+     },
+     {
+      "R": 2.2,
+      "exact": -7.844879093009741,
+      "fci": -7.845683623196647,
+      "hf": -7.807994369272979,
+      "vqe": -7.844879092875799
+     },
+     {
+      "R": 2.3,
+      "exact": -7.837257967615467,
+      "fci": -7.838005002629201,
+      "hf": -7.79580448381763,
+      "vqe": -7.837257967462932
+     },
+     {
+      "R": 2.4,
+      "exact": -7.829937002623247,
+      "fci": -7.8306316244240435,
+      "hf": -7.783381627155393,
+      "vqe": -7.829937002451675
+     },
+     {
+      "R": 2.5,
+      "exact": -7.823076642133836,
+      "fci": -7.823723883467546,
+      "hf": -7.770873669221904,
+      "vqe": -7.823076642044297
+     },
+     {
+      "R": 2.6,
+      "exact": -7.816795150473321,
+      "fci": -7.817399927449171,
+      "hf": -7.7584043990496125,
+      "vqe": -7.816795150364167
+     },
+     {
+      "R": 2.7,
+      "exact": -7.811168284807795,
+      "fci": -7.811735339124342,
+      "hf": -7.74607970736098,
+      "vqe": -7.811168284721676
+     },
+     {
+      "R": 2.8,
+      "exact": -7.806229559714049,
+      "fci": -7.806763402564216,
+      "hf": -7.733991340166294,
+      "vqe": -7.806229559637884
+     },
+     {
+      "R": 2.9,
+      "exact": -7.80197360233085,
+      "fci": -7.802478452842518,
+      "hf": -7.722218783149366,
+      "vqe": -7.801973602197388
+     },
+     {
+      "R": 3.0,
+      "exact": -7.798363430935107,
+      "fci": -7.798843159502393,
+      "hf": -7.710829900217227,
+      "vqe": -7.798363430780346
+     }
+    ],
+    "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_cuda_complex128.json",
+    "wall_seconds": 68.2063717850001
+   }
+  ],
+  "lih_c64_failed": {
+   "max_abs_error_vs_exact": 0.03469484110391363,
+   "source": "bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_cuda_complex64_failed.json"
+  }
+ }
+}

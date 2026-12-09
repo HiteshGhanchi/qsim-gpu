@@ -1,0 +1,618 @@
+{
+ "presets": [
+  {
+   "analogy": "Like two replicas that share one write: you never see 01 or 10, only 00 or 11, and it is decided only when you look.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [
+       0
+      ],
+      "name": "cx",
+      "params": [],
+      "targets": [
+       1
+      ]
+     }
+    ],
+    "n_clbits": 0,
+    "n_qubits": 2
+   },
+   "id": "bell",
+   "title": "Bell pair",
+   "watch": "After H the Bloch vector of qubit 0 points sideways. After CX both Bloch vectors shrink to the centre: neither qubit has a state of its own any more, only the pair does.",
+   "what": "Two qubits that always agree. Put qubit 0 into an even mix of 0 and 1, then copy its choice onto qubit 1 with a controlled-NOT."
+  },
+  {
+   "analogy": "A distributed lock where every node flips together or not at all.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [
+       0
+      ],
+      "name": "cx",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [
+       1
+      ],
+      "name": "cx",
+      "params": [],
+      "targets": [
+       2
+      ]
+     }
+    ],
+    "n_clbits": 0,
+    "n_qubits": 3
+   },
+   "id": "ghz",
+   "title": "GHZ (3 qubits)",
+   "watch": "Only the two bars 000 and 111 are tall. Each extra qubit adds one more CX in a chain.",
+   "what": "The Bell trick extended: all three qubits agree, either all 0 or all 1."
+  },
+  {
+   "analogy": "Two writes that cancel: the second H subtracts the amplitude the first one added. Amplitudes can be negative, so paths can cancel, unlike probabilities.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     }
+    ],
+    "n_clbits": 0,
+    "n_qubits": 1
+   },
+   "id": "hh",
+   "title": "H, H: interference",
+   "watch": "After one H the chances are 50/50. After the second, 1 and 0 are back to 0 and 1.",
+   "what": "Hadamard twice on one qubit gives back exactly where it started."
+  },
+  {
+   "analogy": "A search that makes the right row more likely on every pass instead of scanning, but only about the square root of the work of trying every row. This is a simulation, not a speedup.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [
+       0,
+       1
+      ],
+      "name": "z",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [
+       0,
+       1
+      ],
+      "name": "z",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [
+       0,
+       1
+      ],
+      "name": "z",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [
+       0,
+       1
+      ],
+      "name": "z",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     }
+    ],
+    "n_clbits": 0,
+    "n_qubits": 3
+   },
+   "id": "grover",
+   "title": "Grover search (3 qubits)",
+   "watch": "The bar for item 5 (101) grows after each oracle plus diffusion round.",
+   "what": "Find one marked item among 8 by repeating two steps: flag the answer, then reflect every amplitude about the average."
+  },
+  {
+   "analogy": "Like an FFT: the result looks the same size everywhere, the information moved into the phase of each entry. Watch the Bloch vectors rotate by different amounts.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [
+       1
+      ],
+      "name": "cp",
+      "params": [
+       1.5707963267948966
+      ],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [
+       0
+      ],
+      "name": "cp",
+      "params": [
+       0.7853981633974483
+      ],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [
+       0
+      ],
+      "name": "cp",
+      "params": [
+       1.5707963267948966
+      ],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "swap",
+      "params": [],
+      "targets": [
+       0,
+       2
+      ]
+     }
+    ],
+    "n_clbits": 0,
+    "n_qubits": 3
+   },
+   "id": "qft",
+   "title": "Quantum Fourier transform (3 qubits)",
+   "watch": "All 8 outcomes end up equally likely. The Bloch vectors spin around the equator at different rates.",
+   "what": "Prepares the number 5, then applies the QFT. Probabilities become flat but the phases now encode the 5."
+  },
+  {
+   "analogy": "A move, not a copy: the original is consumed. The two measurement bits are like a message that tells the receiver which fix-up to apply.",
+   "circuit": {
+    "gates": [
+     {
+      "controls": [],
+      "name": "ry",
+      "params": [
+       1.1
+      ],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [
+       1
+      ],
+      "name": "cx",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "controls": [
+       0
+      ],
+      "name": "cx",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "controls": [],
+      "name": "h",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "clbits": [
+       0
+      ],
+      "controls": [],
+      "name": "measure",
+      "params": [],
+      "targets": [
+       0
+      ]
+     },
+     {
+      "clbits": [
+       1
+      ],
+      "controls": [],
+      "name": "measure",
+      "params": [],
+      "targets": [
+       1
+      ]
+     },
+     {
+      "condition": {
+       "clbits": [
+        1
+       ],
+       "value": 1
+      },
+      "controls": [],
+      "name": "x",
+      "params": [],
+      "targets": [
+       2
+      ]
+     },
+     {
+      "condition": {
+       "clbits": [
+        0
+       ],
+       "value": 1
+      },
+      "controls": [],
+      "name": "z",
+      "params": [],
+      "targets": [
+       2
+      ]
+     }
+    ],
+    "n_clbits": 2,
+    "n_qubits": 3
+   },
+   "id": "teleport",
+   "title": "Teleportation",
+   "watch": "Qubit 2's Bloch vector ends equal to qubit 0's Bloch vector at the start (the step after Ry). Measure results differ from run to run; the answer on qubit 2 does not.",
+   "what": "Moves the state of qubit 0 to qubit 2 by sending only two classical bits, using a Bell pair as the link. Qubit 0 is destroyed by the measurement."
+  }
+ ],
+ "schema": 1
+}

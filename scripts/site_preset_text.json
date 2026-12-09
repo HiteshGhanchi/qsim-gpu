@@ -1,0 +1,38 @@
+{
+ "bell": {
+  "title": "Bell pair",
+  "what": "Two qubits that always agree. Put qubit 0 into an even mix of 0 and 1, then copy its choice onto qubit 1 with a controlled-NOT.",
+  "analogy": "Like two replicas that share one write: you never see 01 or 10, only 00 or 11, and it is decided only when you look.",
+  "watch": "After H the Bloch vector of qubit 0 points sideways. After CX both Bloch vectors shrink to the centre: neither qubit has a state of its own any more, only the pair does."
+ },
+ "ghz": {
+  "title": "GHZ (3 qubits)",
+  "what": "The Bell trick extended: all three qubits agree, either all 0 or all 1.",
+  "analogy": "A distributed lock where every node flips together or not at all.",
+  "watch": "Only the two bars 000 and 111 are tall. Each extra qubit adds one more CX in a chain."
+ },
+ "hh": {
+  "title": "H, H: interference",
+  "what": "Hadamard twice on one qubit gives back exactly where it started.",
+  "analogy": "Two writes that cancel: the second H subtracts the amplitude the first one added. Amplitudes can be negative, so paths can cancel, unlike probabilities.",
+  "watch": "After one H the chances are 50/50. After the second, 1 and 0 are back to 0 and 1."
+ },
+ "grover": {
+  "title": "Grover search (3 qubits)",
+  "what": "Find one marked item among 8 by repeating two steps: flag the answer, then reflect every amplitude about the average.",
+  "analogy": "A search that makes the right row more likely on every pass instead of scanning, but only about the square root of the work of trying every row. This is a simulation, not a speedup.",
+  "watch": "The bar for item 5 (101) grows after each oracle plus diffusion round."
+ },
+ "qft": {
+  "title": "Quantum Fourier transform (3 qubits)",
+  "what": "Prepares the number 5, then applies the QFT. Probabilities become flat but the phases now encode the 5.",
+  "analogy": "Like an FFT: the result looks the same size everywhere, the information moved into the phase of each entry. Watch the Bloch vectors rotate by different amounts.",
+  "watch": "All 8 outcomes end up equally likely. The Bloch vectors spin around the equator at different rates."
+ },
+ "teleport": {
+  "title": "Teleportation",
+  "what": "Moves the state of qubit 0 to qubit 2 by sending only two classical bits, using a Bell pair as the link. Qubit 0 is destroyed by the measurement.",
+  "analogy": "A move, not a copy: the original is consumed. The two measurement bits are like a message that tells the receiver which fix-up to apply.",
+  "watch": "Qubit 2's Bloch vector ends equal to qubit 0's Bloch vector at the start (the step after Ry). Measure results differ from run to run; the answer on qubit 2 does not."
+ }
+}
