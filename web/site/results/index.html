@@ -112,8 +112,8 @@ If the simulator is memory-bound, moving half the bytes should halve the time, a
 <h2 id="fusion-h">Gate fusion</h2>
 
 <p>Fusion multiplies consecutive gates into one bigger matrix, so the state is streamed once instead of several times. A wider block saves more passes, but needs more arithmetic per amplitude.
-Speedups are against running every gate with the general kernel.</p>
-<p>The first version of the fusion kernel kept a per-thread array that did not fit in registers, so it spilled to slow memory. Compiling one kernel per matrix size fixed that, as the second chart shows.</p>
+Speedups are against running every gate with the general kernel, so they include the gain from the specialised kernels.</p>
+<p>At widths 3 to 5 the first version of the fusion kernel was slower than running the gates one at a time. A per-thread array that probably did not fit in registers is the likely cause, but this was not profiled. Compiling one kernel per matrix size improved those widths, as the second chart shows.</p>
 <p class="finding" id="find-fusion"></p>
 <div class="figs" id="figs-fusion"></div>
 </section>

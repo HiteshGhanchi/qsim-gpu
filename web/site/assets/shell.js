@@ -41,7 +41,7 @@ const INDEX = [
   ["Bandwidth baseline", "How fast can the GPU copy the state?", "results/#bandwidth", "copy gb/s roofline memory bound"],
   ["Scaling with qubits", "Time per gate doubles per qubit", "results/#scaling", "doubling l2 cache launch overhead"],
   ["Specialised kernels", "Moving fewer bytes", "results/#specialised", "phase cz swap diagonal permutation"],
-  ["Gate fusion", "Before and after the kernel fix", "results/#fusion", "fusion register spill qft width"],
+  ["Gate fusion", "Before and after the kernel fix", "results/#fusion", "fusion kernel qft width"],
   ["Precision", "complex64 versus complex128", "results/#precision", "single double fp64 error"],
   ["Simulator comparison", "qsim-gpu, cuStateVec, Aer", "results/#comparison", "aer cuquantum custatevec qiskit compare"],
   ["Scale limit", "Largest state that fits in GPU memory", "results/#scale", "memory capacity 30 qubits oom"],

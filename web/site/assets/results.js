@@ -136,7 +136,10 @@ function renderFusion(d, gk) {
   const rowsFor = (rows, c) => rows.filter((r) => r.circuit === c);
   const best = (rows) => rows.reduce((a, b) => (b.speedup > a.speedup ? b : a));
   const cur = rowsFor(fu.rows, state.fusionCircuit), b = best(cur);
-  setFinding("fusion", `On ${fu.n} qubits the best setting for the ${circuitName(state.fusionCircuit)} is `, strong(b.variant), `, ${fmtX(b.speedup)} over the general-kernel baseline. `,
+  const spec = cur.find((r) => r.variant === "unfused, specialised kernels");
+  const split = spec && b.speedup > spec.speedup
+    ? `That includes the specialised kernels, which alone give ${fmtX(spec.speedup)}; fusing adds ${fmtX(b.speedup / spec.speedup)} on top. ` : "";
+  setFinding("fusion", `On ${fu.n} qubits the best setting for the ${circuitName(state.fusionCircuit)} is `, strong(b.variant), `, ${fmtX(b.speedup)} over the general-kernel baseline. `, split,
     `Variants slower than not fusing at all (below 1×): ${cur.filter((r) => r.speedup < 1).map((r) => r.variant).join(", ") || "none"}.`);
   const ctl = controlsRow(select("Circuit", "fusion-circuit", circuits.map((c) => [c, circuitName(c)]), state.fusionCircuit, (v) => { state.fusionCircuit = v; renderFusion(d, state.gpu); $("fusion-circuit").focus(); }));
   const A = chartFig(`Speedup from fusion, ${fu.n}-qubit ${circuitName(state.fusionCircuit)}, ${m.name}`, "fig-fusion", (w) => hBars(w, {
@@ -166,7 +169,7 @@ function renderFusion(d, gk) {
       xTitle: "speedup over unfused general kernels (higher is better)",
       desc: "Bar chart comparing the first fusion kernel with the fixed one for each fused width: " + rowsB.map((r) => `${r.variant}: ${fmtX(r.before)} before, ${fmtX(r.after)} after`).join("; "),
     }));
-    B.fig.setLegend([{ name: "first kernel (arrays spilled out of registers)", color: "s2" }, { name: "one compiled kernel per matrix size", color: "accent" }]);
+    B.fig.setLegend([{ name: "first kernel (before the fix)", color: "s2" }, { name: "one compiled kernel per matrix size", color: "accent" }]);
     B.fig.setTable(["Variant", "Before: ms", "Before: speedup", "After: ms", "After: speedup"],
       lap.rows.filter((r) => r.circuit === state.fusionCircuit && r.variant.startsWith("fused")).map((r) => {
         const v1 = lap.v1_rows.find((x) => x.circuit === r.circuit && x.variant === r.variant);
