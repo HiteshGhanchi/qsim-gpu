@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SITE="$ROOT/web/site"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
-[ -x "$PY" ] || PY=python3
+command -v "$PY" >/dev/null 2>&1 || PY=python3
 
 "$PY" "$ROOT/scripts/build_site_data.py"
 
@@ -29,6 +29,10 @@ printf '{"file": "%s"}\n' "$WHEEL" > "$SITE/wheel/wheel.json"
 
 PYO="$ROOT/web/pyodide-check/node_modules/pyodide"
 [ -d "$PYO" ] || { echo "run 'npm install' in web/pyodide-check first" >&2; exit 1; }
+# The npm package has no numpy or micropip wheel; fetch them once (hash-checked by Pyodide itself).
+if ! ls "$PYO"/numpy-*.whl "$PYO"/micropip-*.whl >/dev/null 2>&1; then
+  (cd "$ROOT/web/pyodide-check" && node fetch-packages.mjs)
+fi
 rm -rf "$SITE/pyodide"; mkdir -p "$SITE/pyodide"
 cp "$PYO"/pyodide.js "$PYO"/pyodide.mjs "$PYO"/pyodide.asm.mjs "$PYO"/pyodide.asm.wasm \
    "$PYO"/python_stdlib.zip "$PYO"/pyodide-lock.json "$PYO"/numpy-*.whl "$PYO"/micropip-*.whl \

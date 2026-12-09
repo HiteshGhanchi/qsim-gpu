@@ -30,3 +30,4 @@ web/pyodide-check/dist/
 # Website build output (scripts/build_site.sh)
 web/site/wheel/
 web/site/pyodide/
+_site/

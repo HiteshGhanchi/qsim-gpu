@@ -33,8 +33,8 @@ function renderHero(d) {
     }));
   fig.controls.append(seg);
   const compareCfg = () => {
-    const rows = compareRows(t4.comparison, "qft", 24);
-    return rows;
+    const sizes = [...new Set(t4.comparison.series.qsim.filter((r) => r.circuit === "qft").map((r) => r.n))];
+    return compareRows(t4.comparison, "qft", sizes.includes(24) ? 24 : Math.max(...sizes));
   };
   const cmpRows = compareCfg();
   const handle = mount(fig.mount, (w) => {

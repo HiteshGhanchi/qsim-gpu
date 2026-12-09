@@ -151,6 +151,7 @@ def vqe_series(gpu: str, name: str, label: str) -> dict[str, Any] | None:
         return None
     err = d.get("max_abs_error", d.get("max_abs_error_vs_exact"))
     return {"label": label, "source": d["_source"], "backend": d.get("backend"),
+            "n_qubits": d.get("n_qubits"),
             "dtype": d.get("dtype"), "max_abs_error": err,
             "max_abs_error_vs_fci": d.get("max_abs_error_vs_fci"), "minimum": d["minimum"],
             "wall_seconds": d.get("wall_seconds"),
@@ -183,7 +184,8 @@ def headlines(t4: dict[str, Any]) -> dict[str, Any]:
         "h_fraction_of_copy": [min(eff), max(eff)],
         "h_GBps_n30": rows[30]["GBps"], "h_ms_n30": rows[30]["ms"],
         "published_GBps": t4["machine"]["published_GBps"],
-        "h_fraction_of_published": rows[26]["GBps"] / t4["machine"]["published_GBps"],
+        "h_fraction_of_published": (rows[t4["bandwidth"]["efficiency_n"]]["GBps"]
+                                    / t4["machine"]["published_GBps"]),
         "phase_gate_speedup": spec.get("z"),
         "best_fusion_qft": {"variant": best_qft["variant"], "speedup": best_qft["speedup"]},
         "best_fusion_random": {"variant": best_rnd["variant"], "speedup": best_rnd["speedup"]},

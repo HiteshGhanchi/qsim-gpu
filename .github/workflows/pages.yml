@@ -15,6 +15,8 @@ on:
       - "scripts/site_preset_text.json"
       - "bench/results/**"
       - "qsimgpu/**"
+      - "pyproject.toml"
+      - "web/pyodide-check/package.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,7 +27,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -46,10 +48,12 @@ jobs:
         run: python scripts/build_site_data.py --check
       - name: Build the site
         run: PYTHON=python scripts/build_site.sh
+      - name: Stage the public files (the notes in *.md stay in the repository)
+        run: rsync -a --exclude '*.md' web/site/ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web/site
+          path: _site
 
   deploy:
     needs: build

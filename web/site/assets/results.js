@@ -80,7 +80,7 @@ function renderBandwidth(d, gk) {
   B.fig.setLegend([]);
   B.fig.setTable(["Gate", "Effective GB/s", "Share of copy"], bw.efficiency.map((e) => [label[e.case] ?? e.case, e.GBps.toFixed(1), pct(e.fraction_of_copy)]));
   B.fig.setCaption(...gpuCaption(m, [bw.sources[1]],
-    "“Effective” counts every amplitude as read and written once. CZ and CX touch only half the state, so they finish in half the time and show about 200%; SWAP is reported against the same yardstick."));
+    "“Effective” counts every amplitude as read and written once. Gates that touch only half the state finish in about half the time, so they score well above 100% on this yardstick."));
   const frag = [A.fig.root, B.fig.root, sourcesLine(bw.sources)];
   $("figs-bandwidth").replaceChildren(...frag);
   A.redraw(); B.redraw();
@@ -137,8 +137,8 @@ function renderFusion(d, gk) {
   const best = (rows) => rows.reduce((a, b) => (b.speedup > a.speedup ? b : a));
   const cur = rowsFor(fu.rows, state.fusionCircuit), b = best(cur);
   setFinding("fusion", `On ${fu.n} qubits the best setting for the ${circuitName(state.fusionCircuit)} is `, strong(b.variant), `, ${fmtX(b.speedup)} over the general-kernel baseline. `,
-    "Wide blocks (4 and 5 qubits) are slower than not fusing.");
-  const ctl = controlsRow(select("Circuit", "fusion-circuit", circuits.map((c) => [c, circuitName(c)]), state.fusionCircuit, (v) => { state.fusionCircuit = v; renderFusion(d, state.gpu); }));
+    `Variants slower than not fusing at all (below 1×): ${cur.filter((r) => r.speedup < 1).map((r) => r.variant).join(", ") || "none"}.`);
+  const ctl = controlsRow(select("Circuit", "fusion-circuit", circuits.map((c) => [c, circuitName(c)]), state.fusionCircuit, (v) => { state.fusionCircuit = v; renderFusion(d, state.gpu); $("fusion-circuit").focus(); }));
   const A = chartFig(`Speedup from fusion, ${fu.n}-qubit ${circuitName(state.fusionCircuit)}, ${m.name}`, "fig-fusion", (w) => hBars(w, {
     rows: cur.map((r) => ({ label: r.variant.replace("unfused, ", "").replace(" kernels", ""), value: r.speedup, cls: r.speedup >= b.speedup - 1e-9 ? "bar-a" : "bar-2", text: fmtX(r.speedup) })),
     xTitle: "speedup over unfused, general kernels (higher is better)",
@@ -176,7 +176,7 @@ function renderFusion(d, gk) {
       + `Read the ratios, not the milliseconds: the “before” run was taken while the GPU's clocks were faulty (“${lap.v1_warning}”), so only the ratios inside each run are comparable. `
       + `Width 1 is not shown because it needs no fused kernel; it is in the table.`));
     nodes.push(h("h3", { text: "Before and after the kernel fix" }),
-      h("p", { class: "fig-note" }, `At width 3 the speedup went from ${fmtX(w3.before)} to ${fmtX(w3.after)} (${circuitName(state.fusionCircuit)}, ${lap.n} qubits, ${lm.name}). Widths 4 and 5 stay slower than not fusing.`),
+      h("p", { class: "fig-note" }, `At width 3 the speedup went from ${fmtX(w3.before)} to ${fmtX(w3.after)} (${circuitName(state.fusionCircuit)}, ${lap.n} qubits, ${lm.name}). Variants below 1× are slower than not fusing; see the table.`),
       B.fig.root);
     queueMicrotask(() => B.redraw());
   }
@@ -196,16 +196,17 @@ function renderPrecision(d, gk) {
   setFinding("precision", `complex128 takes `, strong(rng(nonH)), " the time of complex64 for a plain copy, X and Rz, and ", strong(rng(hOnly)), " for the H gate (",
     sizes[0], "–", sizes.at(-1), " qubits). Largest complex64 error against the complex128 reference: ", strong(fmtSci(pr.max_complex64_error)), ". ",
     memLo ? `During the re-check the memory clock moved between ${memLo.toFixed(0)} and ${memHi.toFixed(0)} MHz. ` : "");
-  const ctl = controlsRow(select("Qubits", "prec-n", sizes.map((n) => [n, `${n} qubits`]), state.precN, (v) => { state.precN = +v; renderPrecision(d, state.gpu); }));
+  const ctl = controlsRow(select("Qubits", "prec-n", sizes.map((n) => [n, `${n} qubits`]), state.precN, (v) => { state.precN = +v; renderPrecision(d, state.gpu); $("prec-n").focus(); }));
   const opName = { copy: "copy (no arithmetic)", x: "X", rz: "Rz", h: "H", h_target0: "H, qubit 0" };
   const A = chartFig(`complex128 time ÷ complex64 time, ${state.precN} qubits, ${m.name}`, "fig-prec", (w) => hBars(w, {
-    rows: cur.map((r) => ({ label: opName[r.op] ?? r.op, value: r.ratio, cls: r.op.startsWith("h") ? "bar-2" : "bar-a", text: fmtX(r.ratio) })),
+    rows: cur.map((r) => ({ label: opName[r.op] ?? r.op, value: r.ratio, cls: r.op.startsWith("h") ? "bar-2" : "bar-a", text: fmtX(r.ratio) + (r.ratio > 3 ? " *" : "") })),
     xTitle: "time ratio (2× = just the extra bytes)",
     desc: "Bar chart of time ratios complex128 over complex64: " + cur.map((r) => `${opName[r.op] ?? r.op} ${fmtX(r.ratio)}`).join(", "),
   }));
   A.fig.setLegend([{ name: "bytes only", color: "accent" }, { name: "arithmetic involved", color: "s2" }]);
-  A.fig.setTable(["Qubits", "Operation", "complex64 ms", "complex128 ms", "Ratio"], pr.recheck.map((r) => [r.n, opName[r.op] ?? r.op, fmtMs(r.c64_ms), fmtMs(r.c128_ms), fmtX(r.ratio)]));
-  A.fig.setCaption(...gpuCaption(m, [pr.sources[1]], `Median of ${pr.rounds} rounds, isolated runs with the GPU clocks logged. A ratio of 2× means the time follows the doubled bytes. On a GPU with slow double-precision arithmetic, H is higher because arithmetic shows.`));
+  A.fig.setTable(["Qubits", "Operation", "complex64 ms", "complex128 ms", "Ratio"], pr.recheck.map((r) => [r.n, opName[r.op] ?? r.op, fmtMs(r.c64_ms), fmtMs(r.c128_ms), fmtX(r.ratio) + (r.ratio > 3 ? " *" : "")]));
+  A.fig.setCaption(...gpuCaption(m, [pr.sources[1]], `Median of ${pr.rounds} rounds, isolated runs with the GPU clocks logged. A ratio of 2× means the time follows the doubled bytes. On a GPU with slow double-precision arithmetic, H is higher because arithmetic shows.`
+    + (pr.recheck.some((r) => r.ratio > 3) ? ` * A ratio above 3× is an outlier: the memory clock moved between ${memLo?.toFixed(0)} and ${memHi?.toFixed(0)} MHz during this run, so treat those rows as unreliable and not as a precision cost.` : "")));
   $("figs-precision").replaceChildren(ctl, A.fig.root, sourcesLine(pr.sources));
   A.redraw();
 }
@@ -232,20 +233,17 @@ function renderComparison(d, gk) {
     return { n, cuq: r.custatevec && r.qsim ? r.custatevec / r.qsim : null };
   }).filter((x) => x.cuq != null);
   const qsimWins = ratios.filter((x) => x.cuq > 1), cuqWins = ratios.filter((x) => x.cuq < 1);
-  const z = (key) => cmp.series[key]?.map((r) => r.z0) ?? [];
-  const zs = Object.keys(cmp.series).map((k) => cmp.series[k].map((r) => [r.circuit, r.n, r.z0]));
   let zdiff = 0;
   const ref = new Map(cmp.series.qsim.map((r) => [`${r.circuit}/${r.n}`, r.z0]));
   for (const k of Object.keys(cmp.series)) for (const r of cmp.series[k]) { const q = ref.get(`${r.circuit}/${r.n}`); if (q != null) zdiff = Math.max(zdiff, Math.abs(r.z0 - q)); }
-  void z; void zs;
   const range = (xs) => (xs.length ? `${Math.min(...xs.map((x) => x.cuq)).toFixed(2)}–${Math.max(...xs.map((x) => x.cuq)).toFixed(2)}×` : "");
-  setFinding("comparison", `${circuitName(state.cmpCircuit)}, ${m.name}: against cuStateVec, qsim-gpu took `,
-    qsimWins.length ? [strong(`${range(qsimWins)} less time`), ` at ${qsimWins.map((x) => x.n).join(", ")} qubits`] : "",
-    cuqWins.length ? [qsimWins.length ? ", and was " : "was ", strong("slower"), ` (cuStateVec ${range(cuqWins)} of its time) at ${cuqWins.map((x) => x.n).join(", ")} qubits`] : "", ". ",
+  setFinding("comparison", `${circuitName(state.cmpCircuit)}, ${m.name}: `,
+    qsimWins.length ? [`at ${qsimWins.map((x) => x.n).join(", ")} qubits cuStateVec took `, strong(`${range(qsimWins)} as long`), " as qsim-gpu"] : "",
+    cuqWins.length ? [qsimWins.length ? "; at " : "at ", `${cuqWins.map((x) => x.n).join(", ")} qubits cuStateVec was `, strong("the faster one"), ` (${range(cuqWins)} as long as qsim-gpu)`] : "", ". ",
     `All engines returned the same ${cmp.observable} to within ${fmtSci(zdiff)}.`);
   const ctl = controlsRow(
-    seg("Circuit", "cmp-circuit", circuits.map((c) => [c, circuitName(c)]), state.cmpCircuit, (v) => { state.cmpCircuit = v; renderComparison(d, state.gpu); }),
-    select("Qubits", "cmp-n", sizes.map((n) => [n, `${n} qubits`]), state.cmpN, (v) => { state.cmpN = +v; renderComparison(d, state.gpu); }));
+    seg("Circuit", "cmp-circuit", circuits.map((c) => [c, circuitName(c)]), state.cmpCircuit, (v) => { state.cmpCircuit = v; renderComparison(d, state.gpu); document.querySelector("input[name=cmp-circuit]:checked")?.focus(); }),
+    select("Qubits", "cmp-n", sizes.map((n) => [n, `${n} qubits`]), state.cmpN, (v) => { state.cmpN = +v; renderComparison(d, state.gpu); $("cmp-n").focus(); }));
   const A = chartFig(`${circuitName(state.cmpCircuit)}, ${state.cmpN} qubits, ${m.name}: time for the whole circuit`, "fig-cmp", (w) => hBars(w, {
     rows: rows.map((r) => ({ label: r.label, value: r.ms, cls: r.key.startsWith("qsim") ? "bar-a" : "bar-2", text: `${fmtMs(r.ms)} ms` })),
     xTitle: "milliseconds, lower is better",
@@ -323,7 +321,7 @@ function renderVqe(d) {
   const f64 = d.vqe.lih_c64_failed;
   const notes = h("div", { class: "callout" },
     h("p", {}, strong("LiH in single precision fails. "), `The optimiser stops after almost no iterations, with errors up to ${fmtSci(f64.max_abs_error_vs_exact)} Ha, because single-precision energy noise swamps the finite-difference gradients. LiH is run in complex128; H₂ converges in complex64. `, srcLink(f64.source), "."),
-    h("p", {}, strong("The LiH active space is small. "), `Against full configuration interaction the worst error is ${fmtSci(ligpu.max_abs_error_vs_fci)} Ha, above chemical accuracy at short bond lengths. That gap comes from the active space (6 qubits), not from the VQE.`));
+    h("p", {}, strong("The LiH active space is small. "), `Against full configuration interaction the worst error is ${fmtSci(ligpu.max_abs_error_vs_fci)} Ha, ${ligpu.max_abs_error_vs_fci > chem ? "above" : "within"} the chemical-accuracy target of ${fmtSci(chem)} Ha. That gap comes from the active space (${ligpu.n_qubits} qubits), not from the VQE.`));
   $("figs-vqe").replaceChildren(f1.fig.root, f2.fig.root, f3.fig.root, f4.fig.root, notes);
   [f1, f2, f3, f4].forEach((f) => f.redraw());
 }
@@ -334,7 +332,10 @@ function renderBrowser(d) {
   const rows = runs.map((r) => [r.browser, r.startup_ms != null ? `${(r.startup_ms / 1000).toFixed(1)} s` : "–", ...sizes.map((n) => {
     const t = r.timings.find((x) => x.n === n); return t ? `${t.ms_per_gate} ms` : "–"; }), r.largest_qubits]);
   const t = dataTable(["Browser", "Startup", ...sizes.map((n) => `${n} qubits, per gate`), "Largest state that ran (qubits)"], rows, "NumPy backend, complex128, inside Pyodide, on a laptop CPU");
-  $("find-browser").replaceChildren("Both runs are on the same laptop CPU, in Chromium-based browsers. The largest state that ran is limited by 32-bit WebAssembly, which refuses arrays of 2 GiB or more.");
+  const big = Math.max(...sizes);
+  const at = runs.map((r) => r.timings.find((x) => x.n === big)?.ms_per_gate).filter((v) => v != null);
+  const spread = at.length > 1 ? Math.max(...at) / Math.min(...at) : null;
+  $("find-browser").replaceChildren("Both runs are on the same laptop CPU, in Chromium-based browsers. ", spread ? `At ${big} qubits the slower run took ${spread.toFixed(1)}× as long as the faster one, so treat the timings as rough. ` : "", "The largest state that ran is limited by 32-bit WebAssembly, which refuses arrays of 2 GiB or more.");
   $("figs-browser").replaceChildren(t, sourcesLine(runs.map((r) => r.source)));
 }
 

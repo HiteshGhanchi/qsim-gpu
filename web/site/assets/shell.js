@@ -44,7 +44,7 @@ const INDEX = [
   ["Gate fusion", "Before and after the kernel fix", "results/#fusion", "fusion register spill qft width"],
   ["Precision", "complex64 versus complex128", "results/#precision", "single double fp64 error"],
   ["Simulator comparison", "qsim-gpu, cuStateVec, Aer", "results/#comparison", "aer cuquantum custatevec qiskit compare"],
-  ["Scale limit", "30 qubits on a 16 GB T4", "results/#scale", "memory capacity 30 qubits oom"],
+  ["Scale limit", "Largest state that fits in GPU memory", "results/#scale", "memory capacity 30 qubits oom"],
   ["VQE: H2 and LiH", "Chemistry on the simulator", "results/#vqe", "vqe hydrogen lithium energy chemical accuracy"],
   ["Learn", "Quantum computing for classical programmers", "learn/", "tutorial intuition beginner"],
   ["Why n qubits need 2^n numbers", "The memory doubling table", "learn/#why-2n", "exponential amplitudes memory table"],
@@ -63,6 +63,7 @@ if (box) {
     const q = input.value.trim().toLowerCase();
     list.replaceChildren();
     active = -1;
+    input.removeAttribute("aria-activedescendant");
     if (!q) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
     const words = q.split(/\s+/);
     const hits = INDEX.filter(([t, d, , k]) => {
@@ -107,7 +108,7 @@ if (box) {
       if (li) location.href = li.href;
     } else if (e.key === "Escape") { input.value = ""; render(); }
   });
-  document.addEventListener("click", (e) => { if (!box.contains(e.target)) { list.hidden = true; } });
+  document.addEventListener("click", (e) => { if (!box.contains(e.target)) { list.hidden = true; input.setAttribute("aria-expanded", "false"); } });
   input.addEventListener("focus", () => { if (input.value) render(); });
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !/^(input|textarea|select)$/i.test(document.activeElement?.tagName ?? "")

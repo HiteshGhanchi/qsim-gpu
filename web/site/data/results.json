@@ -2527,6 +2527,7 @@
      "bond_length": 0.75,
      "energy": -1.1371170672766047
     },
+    "n_qubits": null,
     "points": [
      {
       "R": 0.3,
@@ -2857,6 +2858,7 @@
      "bond_length": 0.75,
      "energy": -1.1371163412549627
     },
+    "n_qubits": null,
     "points": [
      {
       "R": 0.3,
@@ -3189,6 +3191,7 @@
      "bond_length": 1.6,
      "energy": -7.881072043899743
     },
+    "n_qubits": 6,
     "points": [
      {
       "R": 1.0,
@@ -3351,6 +3354,7 @@
      "bond_length": 1.6,
      "energy": -7.88107204389977
     },
+    "n_qubits": 6,
     "points": [
      {
       "R": 1.0,

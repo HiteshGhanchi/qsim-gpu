@@ -63,9 +63,9 @@ function memoryWidget(d) {
       const mem = parseInt(g.machine.memory, 10) * 2 ** 20;
       const key = dtype === 8 ? "complex64" : "complex128";
       const ran = g.capacity[key].max_qubits;
-      return [g.machine.name, g.machine.memory, bytes <= mem ? "fits in memory" : "does not fit", `${ran} qubits (stored run, ${key})`];
+      return [g.machine.name, g.machine.memory, bytes < mem ? "smaller than the card's memory" : "not smaller than the card's memory", `${ran} qubits (stored run, ${key})`];
     });
-    fits.replaceChildren(h("div", { class: "tablewrap" }, h("table", {}, h("caption", { text: "Does the state fit on the GPUs measured for this project?" }),
+    fits.replaceChildren(h("div", { class: "tablewrap" }, h("table", {}, h("caption", { text: "State size against the GPUs measured for this project (card memory also holds the CUDA context)" }),
       h("thead", {}, h("tr", {}, ["GPU", "Memory", `State of ${n} qubits`, "Largest size that ran"].map((t) => h("th", { scope: "col", text: t })))),
       h("tbody", {}, rows.map((r) => h("tr", {}, r.map((c, i) => h(i === 0 ? "th" : "td", i === 0 ? { scope: "row" } : {}, c))))))));
   }

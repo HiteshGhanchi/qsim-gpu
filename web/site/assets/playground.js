@@ -109,7 +109,7 @@ function engineCall(fn, arg) {
 async function loadEngine() {
   if (S.engine === "loading" || S.engine === "ready") return;
   S.engine = "loading";
-  renderEngine();
+  renderEngine(); renderState();
   const t0 = performance.now();
   try {
     S.worker = new Worker(new URL("./py-worker.js", import.meta.url), { type: "module" });
@@ -117,7 +117,8 @@ async function loadEngine() {
     return failEngine(`The worker could not start: ${e.message}`);
   }
   let lastProgress = performance.now();
-  const stall = setInterval(() => { if (S.engine === "loading" && performance.now() - lastProgress > 45000) { S.stalled = true; renderEngine(); } }, 5000);
+  clearInterval(S.stallTimer);
+  const stall = S.stallTimer = setInterval(() => { if (S.engine === "loading" && performance.now() - lastProgress > 45000) { S.stalled = true; renderEngine(); } }, 5000);
   S.worker.onmessage = (e) => {
     const m = e.data;
     if (m.type === "progress") { lastProgress = performance.now(); S.stage = m; S.stalled = false; renderEngine(); }
@@ -136,15 +137,24 @@ async function loadEngine() {
   fetch(`${BASE}pyodide/package.json`).then((r) => r.json()).then((j) => { S.pyodideVersion = j.version; if (S.engine === "ready") renderEngine(); }).catch(() => {});
 }
 
-function failEngine(message) {
+/** Stop the worker, settle every call still waiting on it and forget the stall timer. */
+function stopWorker() {
+  clearInterval(S.stallTimer);
   S.worker?.terminate();
   S.worker = null;
-  S.engine = "failed";
-  S.error = message;
-  renderEngine(); updateButtons();
+  for (const c of S.calls.values()) c.reject(new Error("The engine stopped."));
+  S.calls.clear();
+  S.running = false; S.again = false;
 }
 
-function cancelLoad() { S.worker?.terminate(); S.worker = null; S.engine = "idle"; S.stalled = false; renderEngine(); updateButtons(); }
+function failEngine(message) {
+  stopWorker();
+  S.engine = "failed";
+  S.error = message;
+  renderEngine(); updateButtons(); renderState();
+}
+
+function cancelLoad() { stopWorker(); S.engine = "idle"; S.stalled = false; renderEngine(); updateButtons(); renderState(); }
 
 let sizeText = "";
 async function loadSize() {
@@ -219,10 +229,11 @@ async function doRun() {
 /* ---------------- circuit editing ---------------- */
 function touch(msg) {
   if (S.preset) S.dirty = true;
+  S.trace = null;
   S.circ.n_clbits = nClbits(S.circ);
   renderCircuit(); renderPresetCard();
   if (msg) { say("g-error", ""); live(msg); }
-  scheduleRun();
+  scheduleRun(); renderState();
 }
 function live(msg) { $("step-desc-live").textContent = msg; }
 
@@ -242,7 +253,8 @@ function changeQubits(n) {
   $("n-hint").textContent = dropped ? `Removed ${dropped} gate${dropped === 1 ? "" : "s"} that used a qubit above q${n - 1}.` : `Up to ${MAX_Q}. Above 10 the state view shows each qubit instead of every outcome.`;
   S.step = Math.min(S.step, keep.length);
   if (S.preset) S.dirty = true;
-  renderCircuit(); renderPresetCard(); renderGateForm(); scheduleRun();
+  S.trace = null;
+  renderCircuit(); renderPresetCard(); renderGateForm(); scheduleRun(); renderState();
 }
 
 function moveGate(i, d) {
@@ -250,10 +262,12 @@ function moveGate(i, d) {
   if (j < 0 || j >= S.circ.gates.length) return;
   [S.circ.gates[i], S.circ.gates[j]] = [S.circ.gates[j], S.circ.gates[i]];
   S.step = j + 1; touch(`Moved gate to position ${j + 1}.`);
+  document.querySelector(`#gate-list li:nth-child(${j + 1}) button[aria-label^="Move gate ${j + 1} ${d < 0 ? "earlier" : "later"}"]`)?.focus();
 }
 function removeGate(i) {
   const [g] = S.circ.gates.splice(i, 1);
   S.step = Math.min(S.step, S.circ.gates.length); touch(`Removed: ${describe(g)}.`);
+  (document.querySelector(`#gate-list li:nth-child(${Math.min(i + 1, S.circ.gates.length)}) .gate-pick`) ?? $("g-name")).focus();
 }
 
 /* ---------------- circuit views ---------------- */
@@ -262,7 +276,7 @@ function renderCircuit() {
   const list = $("gate-list");
   list.replaceChildren(...gates.map((g, i) => {
     const sel = h("button", { type: "button", class: "gate-pick", text: describe(g), "aria-current": S.step === i + 1 ? "step" : null });
-    sel.addEventListener("click", () => { S.step = i + 1; renderState(); renderCircuit(); });
+    sel.addEventListener("click", () => { S.step = i + 1; renderState(); });
     const mk = (txt, label, fn, dis) => { const b = h("button", { type: "button", class: "btn btn-sm gate-ctl", "aria-label": label, text: txt, disabled: dis }); b.addEventListener("click", fn); return b; };
     return h("li", {}, sel, mk("↑", `Move gate ${i + 1} earlier`, () => moveGate(i, -1), i === 0), mk("↓", `Move gate ${i + 1} later`, () => moveGate(i, 1), i === gates.length - 1),
       mk("✕", `Remove gate ${i + 1}`, () => removeGate(i)));
@@ -270,6 +284,14 @@ function renderCircuit() {
   $("gate-empty").hidden = gates.length > 0;
   drawDiagram(gates, n);
   $("step-range").max = gates.length;
+}
+
+/** Cheap update when only the selected step changed: no list rebuild, so keyboard focus stays put. */
+function markStep() {
+  document.querySelectorAll("#gate-list .gate-pick").forEach((b, i) => {
+    if (S.step === i + 1) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  drawDiagram(S.circ.gates, S.circ.n_qubits);
 }
 
 function drawDiagram(gates, n) {
@@ -350,6 +372,7 @@ function submitGate(e) {
 /* ---------------- presets ---------------- */
 function renderPresets() {
   const seg = $("preset-seg");
+  if (seg.children.length) { seg.querySelectorAll("input").forEach((i) => { i.checked = i.value === S.preset; }); return; }
   seg.replaceChildren(...S.presets.map((p) => {
     const input = h("input", { type: "radio", name: "preset", value: p.id, checked: S.preset === p.id });
     input.addEventListener("change", () => setCircuit(p.circuit, { preset: p.id }));
@@ -398,19 +421,22 @@ function renderState() {
   $("step-next").disabled = $("step-last").disabled = S.step >= S.circ.gates.length;
   $("step-range").setAttribute("aria-valuetext", `step ${S.step} of ${S.circ.gates.length}`);
   say("step-desc", stepDescription());
-  renderCircuit();
+  markStep();
   const n = S.circ.n_qubits;
   if (S.engine !== "ready") {
     const msg = S.engine === "loading" ? "The engine is loading. The state will appear here." : "Load the engine to compute the state after every gate.";
     body.replaceChildren(h("div", { class: "empty-state" }, h("p", { text: msg }),
       S.engine === "idle" || S.engine === "failed" ? h("button", { type: "button", class: "btn btn-primary btn-sm", id: "load-btn-2", text: S.engine === "failed" ? "Try loading again" : "Load the engine" }) : null));
-    $("load-btn-2")?.addEventListener("click", () => { S.engine = "idle"; loadEngine(); });
+    $("load-btn-2")?.addEventListener("click", () => { if (S.engine === "failed") S.engine = "idle"; loadEngine(); });
     grid.replaceChildren(); $("clbits").replaceChildren(); $("run-info").textContent = "";
     return;
   }
-  if (S.runError) { body.replaceChildren(h("div", { class: "callout", role: "alert" }, h("p", { style: "margin:0" }, h("strong", { text: "This circuit could not be run. " }), S.runError))); grid.replaceChildren(); return; }
-  if (!S.trace) { body.replaceChildren(h("p", { class: "muted", text: "Computing…" })); return; }
-  const st = S.trace.steps[S.step];
+  if (S.runError) {
+    body.replaceChildren(h("div", { class: "callout", role: "alert" }, h("p", { style: "margin:0" }, h("strong", { text: "This circuit could not be run. " }), S.runError)));
+    grid.replaceChildren(); $("clbits").replaceChildren(); $("run-info").textContent = ""; return;
+  }
+  const st = S.trace?.steps[S.step];
+  if (!st) { body.replaceChildren(h("p", { class: "muted", text: "Computing…" })); grid.replaceChildren(); $("clbits").replaceChildren(); $("run-info").textContent = ""; return; }
   // classical bits
   const cl = $("clbits");
   if (st.clbits?.length) {
