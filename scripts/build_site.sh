@@ -33,4 +33,10 @@ rm -rf "$SITE/pyodide"; mkdir -p "$SITE/pyodide"
 cp "$PYO"/pyodide.js "$PYO"/pyodide.mjs "$PYO"/pyodide.asm.mjs "$PYO"/pyodide.asm.wasm \
    "$PYO"/python_stdlib.zip "$PYO"/pyodide-lock.json "$PYO"/numpy-*.whl "$PYO"/micropip-*.whl \
    "$PYO"/package.json "$SITE/pyodide/"
+"$PY" - "$SITE/pyodide" <<'PYEOF'
+import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+total = sum(f.stat().st_size for f in d.iterdir() if f.name != "size.json")
+(d / "size.json").write_text(json.dumps({"bytes": total}) + "\n")
+PYEOF
 echo "site ready: $SITE ($WHEEL)"

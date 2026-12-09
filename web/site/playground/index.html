@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Playground: run qsim-gpu in your browser</title>
+<meta name="description" content="Build quantum circuits, step through them and watch probabilities and Bloch vectors change, using qsim-gpu's NumPy backend through Pyodide.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23131a24'/%3E%3Crect x='3' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='3' y='11' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='11' width='6' height='6' fill='%23f2b134'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("qsim-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* Browsers refuse to load scripts, data and Pyodide from file:// pages, so say so instead of showing a broken page. */
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<main style="max-width:42rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif">'
+      + '<h1 style="font-size:1.6rem">Open this site over HTTP</h1>'
+      + '<p>This page was opened as a file. Browsers block scripts, data files and WebAssembly on <code>file://</code> pages, '
+      + 'so the charts and the playground cannot work from here.</p>'
+      + '<p>From the repository root run:</p>'
+      + '<pre style="background:#8882;padding:.8rem;overflow:auto">scripts/build_site.sh\npython3 -m http.server 8765 --directory web/site</pre>'
+      + '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a>.</p></main>';
+  });
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="2" y="11" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="11" width="7" height="7" style="fill:var(--accent)"/></svg>qsim-gpu</a>
+  <div class="search" data-search role="search" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5" stroke-linecap="round"/></svg>
+    <input type="search" aria-label="Search pages and sections" placeholder="Search" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="search-list" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="../results/">Results</a>
+    <a href="../learn/">Learn</a>
+    <a href="../playground/" class="pill" aria-current="page">Playground</a>
+    <a href="https://github.com/HiteshGhanchi/qsim-gpu" aria-label="qsim-gpu on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="wrap page play">
+<div class="play-head">
+ <h1>Playground</h1>
+ <p class="lead" style="margin:.25rem 0 0">Build a circuit and watch the state change after every gate. This runs qsim-gpu's NumPy backend in your browser; it does not run the GPU kernels.</p>
+</div>
+
+<noscript>
+ <div class="callout"><p><strong>The playground needs JavaScript.</strong> It runs Python in your browser through WebAssembly, and nothing here works without scripts.
+ You can run the same thing on your own machine:</p>
+ <pre><code>pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"
+python -c "from qsimgpu import Circuit, NumpyBackend; b = NumpyBackend(2); b.run(Circuit(2).h(0).cx(0, 1)); print(b.probabilities())"</code></pre>
+ <p>The <a href="../learn/">Learn</a> and <a href="../results/">Results</a> pages are readable as plain pages.</p></div>
+</noscript>
+
+<noscript><style>#app{display:none}</style></noscript>
+<div id="app">
+ <section class="engine" id="engine" aria-labelledby="engine-h">
+  <h2 id="engine-h" class="visually-hidden">Engine</h2>
+  <div id="engine-body"></div>
+ </section>
+
+ <div class="play-grid">
+  <div class="play-left">
+   <section id="presets" aria-labelledby="presets-h">
+    <h2 id="presets-h">Presets</h2>
+    <div class="seg seg-wrap" role="radiogroup" aria-label="Preset circuits" id="preset-seg"></div>
+    <div id="preset-card" class="preset-card" aria-live="polite"></div>
+   </section>
+
+   <section aria-labelledby="circuit-h">
+    <h2 id="circuit-h">Circuit</h2>
+    <div class="controls">
+     <div><label for="n-qubits">Qubits</label><input type="number" id="n-qubits" min="1" max="16" value="2" inputmode="numeric" style="inline-size:5.5rem"></div>
+     <div><span class="fine" id="n-hint">Up to 16. Above 10 the state view shows each qubit instead of every outcome.</span></div>
+    </div>
+    <div class="diagram-wrap" id="diagram-wrap"><svg id="diagram" class="diagram" aria-hidden="true"></svg></div>
+    <ol class="gate-list" id="gate-list" aria-label="Gates in order"></ol>
+    <p class="fine" id="gate-empty" hidden>No gates yet. Add one below or choose a preset.</p>
+
+    <form id="gate-form" class="gate-form" novalidate aria-labelledby="add-h">
+     <h3 id="add-h">Add a gate</h3>
+     <div class="controls">
+      <div><label for="g-name">Gate</label><select id="g-name"></select></div>
+      <div id="g-fields" class="controls" style="margin:0"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Add to the end</button>
+     </div>
+     <p class="form-error" id="g-error" role="alert"></p>
+    </form>
+    <div class="btn-row"><button type="button" class="btn btn-sm" id="clear-btn">Clear circuit</button></div>
+   </section>
+
+   <section id="qasm" aria-labelledby="qasm-h">
+    <h2 id="qasm-h">OpenQASM 2</h2>
+    <p class="fine">Paste a circuit to load it, or export the current one. Only the OpenQASM 2 gates qsim-gpu knows are accepted; errors name the line and column.</p>
+    <label for="qasm-text" class="visually-hidden">OpenQASM 2 text</label>
+    <textarea id="qasm-text" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <div class="btn-row" style="margin-block-start:.6rem">
+     <button type="button" class="btn btn-sm" id="qasm-import" disabled>Load this circuit</button>
+     <button type="button" class="btn btn-sm" id="qasm-export" disabled>Export the current circuit</button>
+     <button type="button" class="btn btn-sm" id="qasm-copy">Copy</button>
+    </div>
+    <p class="form-error" id="qasm-msg" role="alert"></p>
+   </section>
+  </div>
+
+  <div class="play-right">
+   <section aria-labelledby="state-h" class="stateview">
+    <h2 id="state-h">State</h2>
+    <div class="stepbar" role="group" aria-label="Step through the circuit">
+     <button type="button" class="btn btn-sm" id="step-first" aria-label="Before the first gate">⏮</button>
+     <button type="button" class="btn btn-sm" id="step-prev">Back</button>
+     <button type="button" class="btn btn-sm btn-primary" id="step-next">Next gate</button>
+     <button type="button" class="btn btn-sm" id="step-last" aria-label="After the last gate">⏭</button>
+     <button type="button" class="btn btn-sm" id="step-play" aria-pressed="false">Play</button>
+    </div>
+    <label for="step-range" class="visually-hidden">Step</label>
+    <input type="range" id="step-range" min="0" max="0" value="0" aria-describedby="step-desc">
+    <p id="step-desc" class="step-desc" aria-live="polite"></p>
+    <div id="clbits" class="fine"></div>
+    <div id="state-body" aria-live="off"></div>
+    <p class="fine" id="run-info"></p>
+   </section>
+   <section aria-labelledby="bloch-h">
+    <h2 id="bloch-h">Each qubit on its own</h2>
+    <p class="fine">Each arrow is a qubit's Bloch vector: where it points on a sphere. A short arrow means the qubit is entangled with the others, so it has no state of its own.
+    Its length is 1 for a qubit that is alone.</p>
+    <div class="bloch-grid" id="bloch-grid"></div>
+   </section>
+  </div>
+ </div>
+</div>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>qsim-gpu is MIT licensed. This site sets no cookies and loads nothing from other sites; your theme choice is kept in this browser's local storage.</p>
+  <ul>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu">Source</a></li>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/README.md">README</a></li>
+    <li><a href="../results/#method">How results were measured</a></li>
+  </ul>
+</div></footer>
+<script type="module" src="../assets/shell.js"></script>
+<script type="module" src="../assets/playground.js"></script>
+</body>
+</html>

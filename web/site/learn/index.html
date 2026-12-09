@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Learn: quantum computing for classical programmers | qsim-gpu</title>
+<meta name="description" content="Why n qubits need 2^n numbers, how a one-qubit gate touches memory, interference and entanglement, with small interactive widgets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='4' fill='%23131a24'/%3E%3Crect x='3' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='3' width='6' height='6' fill='%23566'/%3E%3Crect x='3' y='11' width='6' height='6' fill='%23566'/%3E%3Crect x='11' y='11' width='6' height='6' fill='%23f2b134'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("qsim-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+/* Browsers refuse to load scripts, data and Pyodide from file:// pages, so say so instead of showing a broken page. */
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<main style="max-width:42rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif">'
+      + '<h1 style="font-size:1.6rem">Open this site over HTTP</h1>'
+      + '<p>This page was opened as a file. Browsers block scripts, data files and WebAssembly on <code>file://</code> pages, '
+      + 'so the charts and the playground cannot work from here.</p>'
+      + '<p>From the repository root run:</p>'
+      + '<pre style="background:#8882;padding:.8rem;overflow:auto">scripts/build_site.sh\npython3 -m http.server 8765 --directory web/site</pre>'
+      + '<p>then open <a href="http://localhost:8765/">http://localhost:8765/</a>.</p></main>';
+  });
+}
+</script>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="topbar-in">
+  <a class="brand" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="2" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="2" y="11" width="7" height="7" fill="currentColor" opacity=".45"/><rect x="11" y="11" width="7" height="7" style="fill:var(--accent)"/></svg>qsim-gpu</a>
+  <div class="search" data-search role="search" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5" stroke-linecap="round"/></svg>
+    <input type="search" aria-label="Search pages and sections" placeholder="Search" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+    <ul id="search-list" class="search-results" role="listbox" aria-label="Search results" hidden></ul>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="../results/">Results</a>
+    <a href="../learn/" aria-current="page">Learn</a>
+    <a href="../playground/" class="pill">Playground</a>
+    <a href="https://github.com/HiteshGhanchi/qsim-gpu" aria-label="qsim-gpu on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    <button type="button" data-theme-toggle aria-label="Switch theme" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13a6.5 6.5 0 0 0 0-13z" fill="currentColor"/></svg></button>
+  </nav>
+</div></header>
+<main id="main">
+<div class="wrap page">
+<div class="read">
+<details class="toc" open><summary>On this page</summary><ol><li><a href="#scores">Bits versus a list of scores</a></li>
+<li><a href="#why-2n">Why n qubits need 2ⁿ numbers</a></li>
+<li><a href="#pair-trick">The pair trick</a></li>
+<li><a href="#interference">Interference</a></li>
+<li><a href="#entanglement">Entanglement</a></li>
+<li><a href="#memory-bound">Why the GPU only cares about bytes</a></li></ol></details>
+<article class="article">
+<h1>Learn</h1>
+<p class="lead">Quantum computing for someone who knows classical computing. Intuition first, notation later. The widgets here are tiny
+JavaScript illustrations of the same arithmetic the simulator does; the playground runs the real library.</p>
+
+<section id="scores" aria-labelledby="scores-h">
+<h2 id="scores-h">Bits versus a list of scores</h2>
+<p><strong>Classical.</strong> Three light switches are always in exactly one of eight patterns, 000 to 111. To describe them you say which pattern.</p>
+<p><strong>Quantum.</strong> A register of three qubits keeps a <em>score for every one of the eight patterns at once</em>. In code, drop the keys and use a list where the position is the pattern.
+The scores are called <em>amplitudes</em>, and the whole list is the <em>statevector</em>. A plain classical bit is the special case where one score is 1 and the rest are 0.</p>
+<p>Looking at the qubits (measuring) gives you <strong>one</strong> pattern, chosen at random, with chance equal to its score squared. The chances add up to 1, and every gate must keep it that way.
+Real hardware shows you one pattern per run and destroys the rest. <strong>A simulator can read every score without disturbing anything</strong>, which is one reason simulators exist: you can debug a circuit by looking at the whole state.</p>
+<p>Bit order used everywhere here: <strong>qubit 0 is the rightmost bit</strong> of a pattern, so pattern <code>01</code> has qubit 0 set to 1.</p>
+</section>
+
+<section id="why-2n" aria-labelledby="why-2n-h">
+<h2 id="why-2n-h">Why n qubits need 2ⁿ numbers</h2>
+<p>Each added qubit doubles the list. Drag the slider to see what that does to memory. This is arithmetic, not a measurement: the number of amplitudes times the bytes per amplitude.</p>
+<div class="fig" id="mem-widget">
+ <div class="fig-body" style="padding:1rem">
+  <noscript><p>This widget needs JavaScript. The rule: bytes = 2<sup>n</sup> × 8 for complex64, or × 16 for complex128.</p></noscript>
+ </div>
+</div>
+</section>
+
+<section id="pair-trick" aria-labelledby="pair-trick-h">
+<h2 id="pair-trick-h">The pair trick</h2>
+<p>A gate on one qubit never mixes all the scores. It only mixes <strong>pairs</strong> of scores whose patterns differ in that one qubit's bit. The Hadamard gate (H) replaces each pair <em>(a, b)</em>
+with <em>((a + b)/√2, (a − b)/√2)</em>. Every pair is independent of every other pair.</p>
+<p>That independence is what a GPU wants: one thread per pair, no thread waits for another, and the whole gate is one pass over memory. Choose a qubit and apply H below. The table shows which indices form pairs and which thread would own each.</p>
+<div class="fig" id="pair-widget"><div class="fig-body" style="padding:1rem"></div></div>
+</section>
+
+<section id="interference" aria-labelledby="interference-h">
+<h2 id="interference-h">Interference</h2>
+<p>Scores can be negative (in general, complex). Probabilities, the squares, cannot. That difference is what makes quantum different from a coin flip: two paths to the same outcome can <em>cancel</em>.</p>
+<p>Start with one qubit at 0. Apply H once and both outcomes are equally likely. Apply H a second time and the minus sign cancels the 1: you are back at 0 with certainty, which a fair coin never does.
+Insert Z (it flips the sign of the score of 1) between the two Hs and the other path wins instead.</p>
+<div class="fig" id="interference-widget"><div class="fig-body" style="padding:1rem"></div></div>
+<p>Try it in the playground with the <a href="../playground/?preset=hh">H, H preset</a>.</p>
+</section>
+
+<section id="entanglement" aria-labelledby="entanglement-h">
+<h2 id="entanglement-h">Entanglement</h2>
+<p>Put qubit 0 through H, then flip qubit 1 if qubit 0 is 1 (a controlled-NOT). The scores are now 1/√2 on <code>00</code> and on <code>11</code>, and zero on <code>01</code> and <code>10</code>.</p>
+<div class="fig" id="bell-widget"><div class="fig-body" style="padding:1rem"></div></div>
+<p>You will only ever see 00 or 11, each half the time, and neither qubit alone has a definite value. The pair has a state that no list of two separate one-qubit scores can describe: that is entanglement.
+It is also why simulation is costly: the list for two qubits is not two small lists.
+See it in the playground with the <a href="../playground/?preset=bell">Bell pair preset</a>, where the Bloch vectors of both qubits shrink to the centre.</p>
+</section>
+
+<section id="memory-bound" aria-labelledby="memory-bound-h">
+<h2 id="memory-bound-h">Why the GPU only cares about bytes</h2>
+<p>A gate is one streaming pass: read every score, do a few multiplications, write it back. That is about one arithmetic operation per byte moved, far less than a GPU can do.
+So the time per gate is about the bytes moved divided by memory bandwidth. Compare that prediction with the stored measurement below.</p>
+<div class="fig" id="bound-widget"><div class="fig-body" style="padding:1rem"></div></div>
+<p>The <a href="../results/">Results</a> page tests this prediction several ways: gates that move half the bytes run in half the time, and gates with less arithmetic run no faster.</p>
+</section>
+
+<p class="btn-row" style="margin-block:2rem"><a class="btn btn-primary" href="../playground/">Open the playground</a>
+<a class="btn" href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/lessons/teaching.md">Longer teaching notes</a></p>
+</article>
+</div>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <p>qsim-gpu is MIT licensed. This site sets no cookies and loads nothing from other sites; your theme choice is kept in this browser's local storage.</p>
+  <ul>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu">Source</a></li>
+    <li><a href="https://github.com/HiteshGhanchi/qsim-gpu/blob/main/README.md">README</a></li>
+    <li><a href="../results/#method">How results were measured</a></li>
+  </ul>
+</div></footer>
+<script type="module" src="../assets/shell.js"></script>
+<script type="module" src="../assets/learn.js"></script>
+</body>
+</html>
