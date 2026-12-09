@@ -123,6 +123,11 @@ GPU, driver, CUDA and library versions.
   (`bench/results/tesla-t4/b6_recheck.json`) gives 1.97 to 2.09 for every operation tested. The
   original cause is unknown. On the laptop the H gate is 2.7 to 3.1 times slower in complex128, a
   rough figure because the memory clock was unstable in some timings.
+- **B7 caveats and source commit.** Every engine returns only ⟨Z0⟩, which is exactly 0 for QFT, so
+  "engines agree" is a weak check. Timing is asymmetric (Aer includes job set-up and a fresh state
+  allocation per repeat; qsim reuses its state), which favours qsim somewhat. The T4 results come from
+  commit `85221cd` (version 0.1.0). The gate kernels have not changed since, but the rest of the code has.
+  A reworked B7 (state fingerprint, symmetric timing) and a re-run on the current version are still to do.
 - **Fusion width.** The default fused width is 2, changed from 3 after the healthy-GPU re-run. Widths
   4 and 5 are much slower on both GPUs, and width 3 is slower than width 2 for QFT.
 - **GPU kernels are not run on the free CI runners.** The manual Kaggle GPU workflow ran green on a

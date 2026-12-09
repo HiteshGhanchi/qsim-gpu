@@ -242,7 +242,7 @@ versions and how to recreate them), `WRITEUP.md` (one-page summary), and this gu
 installs the package, runs all tests and `bench.run_all --big`, runs the Aer GPU and cuStateVec
 comparisons in their own environments, and zips the results. `kaggle_run.py push|status|fetch`
 sends it to a free Kaggle T4 as a private script (`notebooks/kaggle/run_on_kaggle.py`) using the
-owner's own Kaggle CLI login; `notebooks/colab_run.ipynb` runs the same script on Colab.
+owner's own Kaggle CLI login; `notebooks/colab_run.ipynb` runs the same script on Colab (the notebook has not been run on Colab yet; the manual Kaggle workflow has been run).
 `kaggle_run.py push --bench "bench.run_b6_recheck"` runs one benchmark module instead of the whole suite.
 
 ### `lessons/`
@@ -307,18 +307,22 @@ difference becomes a relative phase that changes results. There's a test for exa
    bytes (phase gates touch half the state, CZ/CP a quarter, SWAP half) gained 1.99–2.01×.
    That's the clearest proof the kernels are memory-bound.
 3. **Fusion, first try:** fewer passes but slower. The kernel's per-thread arrays were sized for the
-   biggest case and spilled out of registers into slow local memory, and fused blocks lose the
-   savings of specialised kernels.
+   biggest case and probably spilled out of registers into slow local memory (not profiled), and
+   fused blocks lose the savings of specialised kernels.
 4. **Fusion, fixed:** one compiled kernel per matrix size (C++ template, unrolled, matrix in shared
-   memory). Width 2 then ran the QFT 1.84× and a random circuit 1.57× faster than the
-   general-kernel baseline. Widths 4–5 are still slower: too much arithmetic per byte and too
-   many registers.
+   memory). Specialised kernels alone ran the QFT 1.78× and a random circuit 1.43× faster than the
+   general-kernel baseline; fusion at width 2 adds about 1.08× and 1.19× on top, for 1.92× and 1.71×
+   in total. Widths 4–5 are still slower, probably because of too much arithmetic per byte and too
+   many registers (not profiled).
 5. **Precision:** on the T4, complex128 costs its extra bytes (1.97–2.09× per operation in a
    re-check). On the laptop GPU the H gate is 2.7–3.1×, because its double-precision units are slow.
    And one qubit less fits.
 6. **Fair comparison:** with every engine returning the same number and simulating the full
-   state, qsim ran 1.2–1.7× faster than cuStateVec's general per-gate API from 18 qubits up,
-   and 3.4–5.3× faster than Aer GPU at 24 qubits. Below 14 qubits cuStateVec was faster
+   state, qsim ran 1.3–2.2× faster than cuStateVec's general per-gate API from 20 qubits up (at 18 qubits cuStateVec was faster),
+   and, at 24 qubits, 2.3× faster than Aer GPU on the QFT (297.9 ms vs 130.9 ms) and 3.7× on the
+   random depth-100 circuit (213.0 ms vs 57.5 ms). Each engine is its best run (qsim faster of
+   unfused and fused; Aer GPU faster of fusion on and off). See the B7 caveats in `docs/WRITEUP.md`.
+   At 18 qubits and below cuStateVec was faster
    (qsim pays more Python overhead per gate).
 
 ### 3.9 VQE in one paragraph
@@ -346,7 +350,7 @@ one Rz and the undo. The singles stay ~0 by symmetry, which was measured rather 
 | Benchmarks showed ~8 GB/s on a GPU rated much higher | the laptop driver reported "System is not in ready state" (faulty clock state); a reboot fixed it | record live clock state in every JSON, flag such runs, compare only within one run, re-run later |
 | The first comparison flattered qsim | Aer returned the full statevector while qsim returned nothing, and Aer's qubit truncation simulated only 21 of 24 qubits | every engine returns the same ⟨Z0⟩ value; truncation off; 7 repeats; engines checked to agree within 2.2e-7 |
 | Small buffers showed 100+ GB/s "bandwidth" | they fit in the 2 MB L2 cache | define achievable bandwidth on buffers ≥ 64 MiB only |
-| Fusion made circuits slower | register spills in a one-size-fits-all kernel | one templated kernel per matrix size |
+| Fusion made circuits slower | probably register spills (not profiled) in a one-size-fits-all kernel | one templated kernel per matrix size |
 | The GPU ran 4-qubit VQE slower than NumPy | each kernel launch costs more than updating 16 amplitudes | expected: a GPU only pays off for large states |
 
 ---
@@ -366,7 +370,7 @@ arithmetic, so the speed-up is roughly the ratio of their memory bandwidths. Als
 are dominated by kernel-launch overhead.
 
 **What was the hardest bug?** Fusion that made things slower despite doing fewer passes. The
-pass count went down, but the kernel's local arrays spilled out of registers, adding memory traffic
+pass count went down, but the kernel's local arrays probably spilled out of registers (not profiled), adding memory traffic
 to a memory-bound kernel. Compiling one kernel per matrix size fixed it.
 
 **Does this show quantum advantage?** No. It's a classical simulation, and H₂ in a minimal

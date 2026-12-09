@@ -31,7 +31,7 @@ mypy added to the dev/test dependency list.
 | OQ13 | Python | 3.14 locally (installed with `uv`); the package supports 3.12+ so Colab works. | all wheels needed exist for 3.14; local tests pass |
 | OQ14 | Noise / density matrices | Out of scope. | owner |
 | OQ15 | Plots | No plots or images for now. Results are reported as JSON and text tables. | owner |
-| OQ17 | CI | GitHub Actions runs the CPU tests only (free runners have no GPU). GPU tests run locally and on Colab. | owner |
+| OQ17 | CI | GitHub Actions runs the CPU tests only (free runners have no GPU). GPU tests run locally and on Colab. [2026-12-09: the Colab notebook has not been run on Colab] | owner |
 | OQ20 | VQE bond-length grid | 0.3 to 2.5 Å, step 0.05 Å. | owner |
 
 Other choices made while building Phase 0:
@@ -146,7 +146,7 @@ What the baseline showed, with that caveat:
   (CX, CZ) took half the copy time, since they only touch the half of the state where the control
   is 1. SWAP through the general 4×4 kernel took 1.8× the copy time. That kernel keeps 32
   complex values per thread in a local array, which likely spills to local memory: a
-  candidate for a specialised kernel.
+  candidate for a specialised kernel. [2026-12-09: the cause was not profiled]
 - **B7, comparison** (`b7_compare_*.json`, complex64, QFT and a depth-100 random circuit,
   n = 10–24). Below 18 qubits, qsim and cuStateVec take about 1 ms per circuit while Aer (CPU or GPU) takes 3–13 ms,
   because Aer has a fixed per-run setup cost. From 18 qubits up, qsim and cuStateVec track
@@ -195,7 +195,7 @@ than the general-kernel baseline, slower than the unfused specialised kernels (1
 65 passes took 9.1 s against 1.5 s unfused. There were two causes:
 1. The multi-target kernel used a runtime k and arrays sized for the maximum (32 amplitudes per
    thread). That doesn't fit in registers, so it spills to local memory, adding memory traffic
-   in a memory-bound kernel.
+   in a memory-bound kernel. [2026-12-09: the cause was not profiled]
 2. A fused block always reads and writes the whole state, so it loses the savings of
    specialised kernels (a CP alone touches a quarter of the state).
 
@@ -215,7 +215,7 @@ baseline, 1.58× over specialised kernels alone). For QFT, m = 2 is best and m =
 the unfused specialised run, because most QFT gates are controlled phases that the specialised
 kernel handles on a quarter of the state. m ≥ 4 is much slower here. A 16×16 or 32×32 complex
 multiply per amplitude group is no longer memory-bound on this GPU, and the unrolled kernel
-needs more registers than are available. All of this was measured with the GPU's clocks in the
+needs more registers than are available [2026-12-09: the cause was not profiled]. All of this was measured with the GPU's clocks in the
 degraded state described in Phase 6, so the best m should be re-checked on a healthy GPU and
 on the T4.
 
@@ -350,7 +350,7 @@ from it.
 - **Specialised kernels** about 2× where bytes halve; **fusion** best at width 2 (QFT 1.92×) or 3
   (random 1.75×, 1.71× at width 2: within noise). Default stays 2.
 - **Comparison:** qsim faster than cuStateVec's general per-gate API from 20 qubits (1.3–2.2×), slower at 18;
-  faster than Aer GPU from 20 qubits (2.2–7.0×). Engines agree on ⟨Z0⟩ within 2.2e-7.
+  faster than Aer GPU from 20 qubits (2.3–6.9×). Engines agree on ⟨Z0⟩ within 2.2e-7.
 - **Open anomaly:** complex128/complex64 time ratio is 3.6–3.9 at 20–24 qubits but 2.0 at 26. The power-cap
   flag (0x4) was set during this benchmark. Closed on 2026-12-03: an isolated re-run did not reproduce it (see the B6 re-check section).
 - **Tooling fix:** the Aer-GPU environment has no CuPy, so its results were filed under `cpu-only`. The folder
@@ -578,3 +578,25 @@ from it.
   Aer truncation off). The T4 complex128 figure that did not reproduce is not used anywhere.
 - **Not done by this change.** GitHub Pages is not enabled and nothing was pushed. The owner has to switch the
   Pages source to "GitHub Actions" and approve the push.
+
+## Review corrections, 2026-12-09
+
+- **Fusion headline.** The 1.92× (QFT) and 1.71× (random) figures combine two optimisations, measured
+  against the general kernels. Specialised kernels give 1.78× (QFT) and 1.43× (random); fusion at width 2
+  adds about 1.08× and 1.19× on top (`bench/results/tesla-t4/b5_fusion.json`, 24 qubits). Fusion alone is
+  not 1.92× or 1.75×. The W1 result above predates this split and is left as written.
+- **Comparison figure.** qsim against Aer GPU at 20–24 qubits is 2.3–6.9× (best of each engine). The old
+  2.2–7.0× was wrong: 6.94 rounds to 6.9.
+- **B7 caveats.** Every engine returns only ⟨Z0⟩, which is exactly 0 for the QFT circuits, so "engines
+  agree" is a weak check. Timing is asymmetric: Aer's timed region includes `sim.run(...).result()` job
+  set-up and a fresh state allocation on every repeat, while qsim reuses its state and only resets it.
+  The comparison therefore favours qsim somewhat.
+- **Source commit.** The T4 benchmark files come from commit `85221cd` (version 0.1.0). Since then
+  `qsimgpu/kernels/gates.cu` is unchanged, but `cuda_backend.py`, `gates.py`, `fusion.py` and
+  `measure.cu` have changed.
+- **Widths 4 and 5.** Why they run far below the bandwidth limit has not been proven by profiling.
+  Register spilling and arithmetic cost are likely explanations only.
+- **Colab.** The notebook `notebooks/colab_run.ipynb` has never been run on Colab. The manual Kaggle
+  workflow has been run.
+- **Pending.** The B7 fixes (state fingerprint, symmetric timing) and the re-run on the current version
+  are not done.

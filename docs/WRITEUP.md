@@ -34,16 +34,29 @@ a measurement (worst error 5.5e-7).
 1. Specialised kernels per gate family. Cutting arithmetic gained nothing; cutting bytes gained
    about 2× (T4: 2.07–2.08× for phase gates, CZ, CP; 1.98× for SWAP). That's the proof of
    memory-boundness.
-2. Gate fusion. The first version was slower despite fewer passes, because of register spills.
-   With one compiled kernel per matrix size, fusing up to 2–3 qubits ran the QFT 1.92× and a
-   random circuit 1.75× faster than the general-kernel baseline on the T4 (24 qubits).
+2. Gate fusion. The first version was slower despite fewer passes, probably because of register
+   spills (not profiled). With one compiled kernel per matrix size, the two optimisations separate
+   as follows on the T4 (24 qubits, against the general-kernel baseline). Specialised kernels run
+   the QFT 1.78× and a random circuit 1.43× faster. Fusion at the default width of 2 adds about
+   1.08× (QFT) and 1.19× (random) on top of them. Together they give 1.92× (QFT) and 1.71×
+   (random). Width 3 is slower than width 2 for the QFT (1.26× against the baseline).
 3. Precision: complex128 costs one qubit of capacity. On the T4 it costs its extra bytes, about 2×
    per operation (1.97–2.09×, re-checked; an earlier 3.6–3.9× did not reproduce). On the laptop the
    H gate is 2.7–3.1× because its FP64 arithmetic is slow.
 
 **Fair comparison** (T4, same circuits, single precision, same returned value, full state on every
-engine): from 20 qubits up qsim was 1.3–2.2× faster than cuStateVec driven through its general
-per-gate API and 2.2–7.0× faster than Qiskit Aer GPU. At 18 qubits and below cuStateVec was faster.
+engine; each engine's time is the best of its runs, so qsim's unfused and fused runs and Aer's runs
+with and without fusion): from 20 qubits up qsim was 1.3–2.2× faster than cuStateVec driven through
+its general per-gate API and 2.3–6.9× faster than Qiskit Aer GPU. At 18 qubits and below cuStateVec
+was faster.
+
+Two caveats. Each engine returns only one number, ⟨Z0⟩, which is exactly 0 for the QFT circuits, so
+"the engines agree" is a weak check: an engine running the wrong circuit could still agree on 0.
+Timing is also not symmetric. Aer's timed region includes job set-up and a fresh state allocation on
+every repeat, while qsim reuses its allocated state and only resets it, so the comparison favours qsim
+somewhat. A reworked comparison (a fingerprint of the whole state, symmetric timing) and a re-run are
+planned but not done. The T4 numbers come from commit `85221cd` (version 0.1.0); the gate kernels have
+not changed since, but the rest of the code has, so the benchmarks need a re-run on the current version.
 
 **Scale.** 30 qubits in complex64 and 29 in complex128 on the 16 GB T4 (28 and 27 on the 4 GB
 laptop GPU), each verified by norm and sampling.

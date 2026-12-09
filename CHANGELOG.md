@@ -5,6 +5,17 @@ version is 0.x, minor releases may change the public API.
 
 ## [Unreleased]
 
+### Fixed
+- The OpenQASM parser no longer crashes or hangs on malformed input (gate redefinition, bad powers,
+  unterminated gate bodies, exponential nesting). A gate limit now applies.
+- `qsimgpu.algorithms.vqe` data files now ship in the wheel, so VQE works after `pip install`.
+- Classical register names survive gate fusion and the dict round-trip.
+- CUDA matrix entry points validate their arguments.
+- Gate parameters must be finite, and classical bit indices must be non-negative.
+- The VQE optimiser reports `converged`.
+- Documentation numbers corrected: the fusion headline is split into specialised kernels and fusion,
+  and the Aer GPU comparison is 2.3–6.9×.
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
