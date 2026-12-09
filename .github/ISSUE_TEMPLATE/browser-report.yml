@@ -1,0 +1,54 @@
+name: Browser report
+description: Tell us whether the in-browser playground works in your browser (Firefox, Safari, Edge, mobile).
+title: "Browser report: "
+labels: ["browser-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Open the [playground](https://hiteshghanchi.github.io/qsim-gpu/playground/),
+        press **Load the engine**, keep the **Bell pair** preset and press **Next gate** twice, then fill this in.
+        Only Chromium-based browsers have been measured so far.
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Firefox, Safari, Edge, Chrome or Chromium, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Browser version and operating system
+      placeholder: "Firefox 140 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Did the engine load?
+      options: ["Yes", "No, it showed an error", "It never finished loading"]
+    validations:
+      required: true
+  - type: input
+    id: ready
+    attributes:
+      label: The "Engine ready" line
+      description: Copy the line under the playground heading, which includes the load time.
+      placeholder: "Engine ready: qsim-gpu 0.3.0 (NumPy backend, ...). Loaded in 4.2 s in this browser."
+  - type: dropdown
+    id: bell
+    attributes:
+      label: After the second gate, did the Bell pair show 50.0% on 00 and 50.0% on 11, and 0% on 01 and 10?
+      options: ["Yes", "No", "I could not get that far"]
+    validations:
+      required: true
+  - type: input
+    id: qubits
+    attributes:
+      label: Largest number of qubits you tried, and whether it worked
+      placeholder: "16 qubits worked, about 3 s per run"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else (error text, console messages, screenshots)
