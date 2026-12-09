@@ -53,7 +53,7 @@ if (location.protocol === "file:") {
 <noscript>
  <div class="callout"><p><strong>The playground needs JavaScript.</strong> It runs Python in your browser through WebAssembly, and nothing here works without scripts.
  You can run the same thing on your own machine:</p>
- <pre><code>pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"
+ <pre><code>pip install qsim-gpu
 python -c "from qsimgpu import Circuit, NumpyBackend; b = NumpyBackend(2); b.run(Circuit(2).h(0).cx(0, 1)); print(b.probabilities())"</code></pre>
  <p>The <a href="../learn/">Learn</a> and <a href="../results/">Results</a> pages are readable as plain pages.</p></div>
 </noscript>

@@ -54,7 +54,7 @@ if (location.protocol === "file:") {
    <ul class="badges" id="badges" aria-label="Project facts">
      <li><b>license</b><span>MIT</span></li>
      <li><b>backends</b><span>NumPy · CUDA</span></li>
-     <li><b>PyPI</b><span>not yet</span></li>
+     <li><b>PyPI</b><span>qsim-gpu</span></li>
    </ul>
    <p class="docs-pair"><a href="results/">Results</a><a href="playground/">Playground</a><a href="learn/">Learn</a></p>
    <div class="btn-row" style="margin-block-end:1.5rem">
@@ -69,11 +69,11 @@ if (location.protocol === "file:") {
   </div>
   <div class="hero-install">
    <div id="install">
-    <p class="fine" style="margin-block-end:.4rem">Not on PyPI yet, so install from the repository. The core needs only NumPy.</p>
-    <div class="install"><pre><code id="install-cmd">pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"</code></pre>
+    <p class="fine" style="margin-block-end:.4rem">Install from PyPI. The core needs only NumPy.</p>
+    <div class="install"><pre><code id="install-cmd">pip install qsim-gpu</code></pre>
      <button type="button" class="btn btn-sm copy" data-copy="install-cmd">Copy</button></div>
     <p class="fine">For the GPU backend and VQE add extras, choosing <code>gpu-cuda12</code> or <code>gpu-cuda13</code> to match the CUDA version <code>nvidia-smi</code> shows:</p>
-    <div class="install"><pre><code id="install-gpu">pip install "qsim-gpu[gpu-cuda12,vqe] @ git+https://github.com/HiteshGhanchi/qsim-gpu"</code></pre>
+    <div class="install"><pre><code id="install-gpu">pip install "qsim-gpu[gpu-cuda12,vqe]"</code></pre>
      <button type="button" class="btn btn-sm copy" data-copy="install-gpu">Copy</button></div>
    </div>
   </div>
@@ -114,7 +114,6 @@ if (location.protocol === "file:") {
   <li>This is a simulator. It shows no quantum speedup, and the Grover and Shor circuits are demonstrations.</li>
   <li>Shor's arithmetic is hard-coded for N = 15. The LiH active space is small, and single-precision VQE does not work for it.</li>
   <li>The playground runs the NumPy backend in your browser, not the GPU. Browser timings exist only for Chromium-based engines; Firefox is unmeasured.</li>
-  <li>The package is not on PyPI yet.</li>
  </ul>
 </section>
 </div>

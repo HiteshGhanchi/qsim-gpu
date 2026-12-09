@@ -30,7 +30,7 @@ front. A neighbouring project could not truthfully copy the combination of per-g
 analysis, a fair comparison with stated caveats, and a live NumPy backend running in the visitor's browser.
 
 ## Operating Context
-- The package is version 0.3.0, not yet on PyPI; install is from the GitHub repository.
+- The package is version 0.3.0, published on PyPI as `qsim-gpu` (`pip install qsim-gpu`).
 - Benchmarks ran on a 16 GB Tesla T4 (Kaggle) and a 4 GB RTX 3050 Laptop GPU. The visitor's browser runs
   only the NumPy backend through Pyodide (limit 26 qubits; the UI stops at a smaller number).
 - Browser timings exist only for Chromium-based engines. Firefox is unmeasured.

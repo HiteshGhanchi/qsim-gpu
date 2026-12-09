@@ -173,7 +173,7 @@ function renderEngine() {
     S.engine = "unsupported";
     host.replaceChildren(h("div", { class: "callout", role: "alert" },
       h("p", {}, h("strong", { text: "This browser cannot run the engine. " }), `It lacks ${miss.join(" and ")}, which Pyodide needs. Presets and the circuit diagram still work; to compute states, use a current Chromium-based browser, or install the package and run it locally:`),
-      h("pre", {}, h("code", { text: 'pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"' }))));
+      h("pre", {}, h("code", { text: 'pip install qsim-gpu' }))));
     return;
   }
   if (S.engine === "idle") {

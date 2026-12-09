@@ -30,7 +30,7 @@ syncThemeButton();
 /* ---------------- search over page titles and sections ---------------- */
 const INDEX = [
   ["Home", "What this project is and why", "", "overview research question memory bandwidth"],
-  ["Install", "pip install from the repository", "#install", "pip git wheel pypi extras cuda"],
+  ["Install", "pip install qsim-gpu", "#install", "pip pypi wheel extras cuda"],
   ["Honest limits", "What the results do not show", "#limits", "caveats aer custatevec shor speedup"],
   ["Playground", "Run circuits in your browser", "playground/", "pyodide numpy circuit builder qasm bloch step"],
   ["Playground presets", "Bell, GHZ, interference, Grover, QFT, teleportation", "playground/#presets",
