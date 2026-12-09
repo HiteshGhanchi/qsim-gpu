@@ -18,8 +18,8 @@ jobs:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install the Kaggle CLI
@@ -32,7 +32,7 @@ jobs:
         run: python scripts/kaggle_run.py fetch && unzip -o kaggle_out/results.zip -d kaggle_out
       - name: Show the result
         run: tail -n 5 kaggle_out/test_log.txt && ! grep -qE "[0-9]+ failed" kaggle_out/test_log.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: kaggle-gpu-test-log
