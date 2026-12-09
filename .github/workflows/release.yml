@@ -22,9 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # the version check looks at the tags on this commit
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Check the version matches the tag
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          TARGET: ${{ github.event_name == 'push' && 'testpypi' || inputs.target }}
+        run: python scripts/check_release_version.py --tag "$TAG" --target "$TARGET"
       - name: Build and check
         run: |
           pip install build
