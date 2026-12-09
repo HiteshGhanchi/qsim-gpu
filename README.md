@@ -1,12 +1,51 @@
 # qsim-gpu
 
+[![PyPI](https://img.shields.io/pypi/v/qsim-gpu)](https://pypi.org/project/qsim-gpu/)
+[![Python versions](https://img.shields.io/pypi/pyversions/qsim-gpu)](https://pypi.org/project/qsim-gpu/)
+[![License: MIT](https://img.shields.io/github/license/HiteshGhanchi/qsim-gpu)](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/LICENSE)
+[![CPU tests](https://img.shields.io/github/actions/workflow/status/HiteshGhanchi/qsim-gpu/ci.yml?branch=main&label=CPU%20tests)](https://github.com/HiteshGhanchi/qsim-gpu/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/website-live-F5A623)](https://hiteshghanchi.github.io/qsim-gpu/)
+[![Typed: mypy strict](https://img.shields.io/badge/typing-mypy%20strict-blue)](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/pyproject.toml)
+
 A quantum circuit simulator written from scratch: Python on top, hand-written CUDA kernels
 underneath. It is checked against a NumPy reference and against Qiskit Aer, and used to run
 Grover search, the quantum Fourier transform, Shor's algorithm for N = 15, and a VQE
 calculation of the H₂ molecule.
 
+[![The qsim-gpu website: time per H gate against the number of qubits on a Tesla T4](https://raw.githubusercontent.com/HiteshGhanchi/qsim-gpu/main/docs/img/site-landing.png)](https://hiteshghanchi.github.io/qsim-gpu/)
+
+*The project website. The chart is the time per H gate on a Tesla T4, from a stored benchmark run.*
+
+[Website](https://hiteshghanchi.github.io/qsim-gpu/) · [Playground](https://hiteshghanchi.github.io/qsim-gpu/playground/) · [Results](https://hiteshghanchi.github.io/qsim-gpu/results/) · [PyPI](https://pypi.org/project/qsim-gpu/)
+
 The question behind the project: **where does a GPU statevector simulator spend its time,
 and how close can it get to the limit set by memory bandwidth?**
+
+## Try it
+
+**In the browser.** Open the [playground](https://hiteshghanchi.github.io/qsim-gpu/playground/)
+and press **Load the engine**. It runs the NumPy backend inside your browser, so nothing needs
+to be installed. See [Runs in the browser](#runs-in-the-browser) for which browsers have been tested.
+
+**With pip.**
+
+```bash
+pip install qsim-gpu
+```
+
+The example below uses the CUDA backend, so it needs the GPU extra described in [Install](#install).
+Without a GPU, replace `CudaBackend` with `NumpyBackend`, as the comment on the second line shows.
+
+```python
+from qsimgpu.circuit import Circuit
+from qsimgpu.backends.cuda_backend import CudaBackend   # or: from qsimgpu.backends import NumpyBackend
+
+bell = Circuit(2).h(0).cx(0, 1)
+sim = CudaBackend(2)
+sim.run(bell)
+print(sim.statevector())          # [0.707, 0, 0, 0.707]
+print(sim.sample(1000, seed=1))   # only 0 (|00>) and 3 (|11>)
+```
 
 ## Why simulating qubits is hard
 
@@ -20,6 +59,41 @@ from that one fact.
 
 This is a simulator, not a quantum computer. It doesn't show any quantum speedup. Its value
 is in understanding why classical simulation is expensive, and in making it fast and correct.
+
+## Highlights
+
+- **30 qubits in complex64 on a 16 GB Tesla T4.** complex128 reaches 29 qubits. Both are verified by
+  norm and sampling; 31 qubits ran out of memory ([capacity](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/b8_scale_complex64.json)).
+- **A general single-qubit gate runs at about the speed of a plain copy.** On 26 qubits it reaches
+  101.6–102.4% of a copy of the same state, about 234 GB/s on the T4: 73% of its published 320 GB/s peak
+  ([bandwidth](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/b3_efficiency_general.json)).
+- **Specialised kernels are about 2× faster for gates that move fewer bytes:** phase gates, CZ, CP and
+  SWAP (1.98–2.08× at 26 qubits). X, CX and Rz gain nothing ([specialised kernels](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/b4_specialised.json)).
+- **Gate fusion with the default width of 2:** at 24 qubits on the T4 it runs the QFT 1.92× and a
+  random depth-100 circuit 1.71× faster than the general kernels ([fusion](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/b5_fusion.json)).
+- **Double precision costs its extra bytes.** complex128 takes 1.97–2.09× the time of complex64 for
+  copy, X, Rz and H at 20–26 qubits on the T4. complex64 stays the default ([precision](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/b6_recheck.json)).
+- **Chemistry checks.** H₂ VQE on the GPU in complex64 has a worst error of 7.3e-05 Ha against exact
+  diagonalisation over 45 bond lengths, against a requirement of 1.6e-3 Ha ([VQE](https://github.com/HiteshGhanchi/qsim-gpu/blob/main/bench/results/tesla-t4/vqe_h2_4q_cuda.json)).
+  On the laptop GPU, LiH is within 1.7e-10 Ha of the exact energy of its active space (CASCI) in complex128.
+- **Tested and checked against two references.** The full suite (571 passed, 2 skipped) passes on a Tesla T4 in the
+  manual [Kaggle GPU workflow](https://github.com/HiteshGhanchi/qsim-gpu/actions/runs/48238587378). The NumPy backend
+  matches Qiskit Aer within 1e-9 on random circuits up to 12 qubits, and the GPU matches NumPy up to 20 qubits
+  ([how it is checked](#how-correctness-is-established)).
+
+## Screenshots
+
+[![The Results page of the website, with a chart for each benchmark](https://raw.githubusercontent.com/HiteshGhanchi/qsim-gpu/main/docs/img/site-results.png)](https://hiteshghanchi.github.io/qsim-gpu/results/)
+
+*Results. Every chart names its GPU, driver and source file, and has a table with the same data.*
+
+[![The playground after two gates of a Bell pair, showing 50% on 00 and 50% on 11](https://raw.githubusercontent.com/HiteshGhanchi/qsim-gpu/main/docs/img/site-playground.png)](https://hiteshghanchi.github.io/qsim-gpu/playground/)
+
+*Playground. A Bell pair after both gates: 50.0% on 00 and 50.0% on 11, computed in the browser.*
+
+[![The Learn page, which introduces qubits and amplitudes for readers who know classical computing](https://raw.githubusercontent.com/HiteshGhanchi/qsim-gpu/main/docs/img/site-learn.png)](https://hiteshghanchi.github.io/qsim-gpu/learn/)
+
+*Learn. An introduction to qubits, amplitudes and entanglement for readers who know classical computing.*
 
 ## What is in it
 
@@ -195,41 +269,33 @@ laptop (`bench/results/nvidia-geforce-rtx-3050-laptop-gpu/vqe_lih_*.json`):
 
 ## Install
 
-Not on PyPI yet; install from the repository. The core needs only NumPy; extras add the rest:
+Install from PyPI. The core needs only NumPy; extras add the rest:
 
 ```bash
-pip install "qsim-gpu @ git+https://github.com/HiteshGhanchi/qsim-gpu"              # CPU only
-pip install "qsim-gpu[gpu-cuda12,vqe] @ git+https://github.com/HiteshGhanchi/qsim-gpu"  # + GPU, VQE
+pip install qsim-gpu                       # CPU only (NumPy backend)
+pip install "qsim-gpu[gpu-cuda12,vqe]"     # + GPU backend and VQE
 ```
 
 Pick `gpu-cuda12` or `gpu-cuda13` to match the CUDA version `nvidia-smi` shows for your driver
 (Colab's current runtime is CUDA 13). Other extras: `vqe` (scipy), `compare` (Qiskit, Aer),
 `chem` (PySCF, OpenFermion, only for regenerating Hamiltonians), `dev` (tests and tools).
 
-## Run it
+**From source (development).** Clone the repository and install it in editable mode with the
+development tools. Any Python from 3.12 works; the commands below use 3.14 with
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
+git clone https://github.com/HiteshGhanchi/qsim-gpu
+cd qsim-gpu
 uv venv --python 3.14 .venv
 uv pip install --python .venv/bin/python -e ".[dev,compare,gpu-cuda12]"
-
-.venv/bin/pytest -m "not gpu"        # CPU tests (run anywhere)
-.venv/bin/pytest -m gpu              # GPU tests (NVIDIA GPU + CuPy)
-.venv/bin/python -m bench.run_all    # every benchmark, results in bench/results/
 ```
 
-Any Python from 3.12 works. The package installs as `qsim-gpu` and is imported as `qsimgpu`
-(the shorter name `qsim` is already taken on PyPI). A small example:
+## Quick start
 
-```python
-from qsimgpu.circuit import Circuit
-from qsimgpu.backends.cuda_backend import CudaBackend   # or: from qsimgpu.backends import NumpyBackend
-
-bell = Circuit(2).h(0).cx(0, 1)
-sim = CudaBackend(2)
-sim.run(bell)
-print(sim.statevector())          # [0.707, 0, 0, 0.707]
-print(sim.sample(1000, seed=1))   # only 0 (|00>) and 3 (|11>)
-```
+The package installs as `qsim-gpu` and is imported as `qsimgpu` (the shorter name `qsim` is
+already taken on PyPI). The examples below continue from the `sim` and `bell` objects in
+[Try it](#try-it).
 
 Step-by-step views, for front ends that show the state after every gate:
 
@@ -263,10 +329,6 @@ print(to_qasm2(circuit))
 # With qiskit installed: qsimgpu.interop.qiskit.from_qiskit / to_qiskit / from_qasm3
 ```
 
-`scripts/gpu_cloud_run.sh` runs the tests and all benchmarks on a cloud GPU: on a free Kaggle T4
-with `python scripts/kaggle_run.py push`, or on Colab with `notebooks/colab_run.ipynb`.
-`python -m bench.report` then rewrites the result tables in this README from the JSON files.
-
 ## Runs in the browser
 
 The NumPy backend (pure Python + NumPy) runs unchanged in [Pyodide](https://pyodide.org), Python
@@ -282,7 +344,46 @@ engine) on this laptop (`bench/results/browser/w6_pyodide_chromium.json`):
 | 18 | 1.684 |
 
 The largest state that ran was 26 qubits. At 27 qubits the 2 GiB complex128 array is over 32-bit
-WebAssembly's limit. Firefox and other browsers haven't been measured yet.
+WebAssembly's limit, so the NumPy backend in the browser tops out at 26 qubits. CUDA kernels never
+run in the browser; the GPU numbers in this README are from stored runs on the named GPUs.
+
+### Browser compatibility
+
+| Browser | Status | Evidence |
+|---|---|---|
+| Chromium-based (Chrome 156 engine) | Works. Measured. Bell, GHZ and last-step Bloch values agree with CPython within 3.3e-16. | Timings above; `bench/results/browser/w6_pyodide_chromium.json` |
+| Chrome 158 | Works. Measured on the same laptop on another day, 2.2–2.7× slower than Chrome 156. | `bench/results/browser/w6_pyodide_chrome158.json`. The stored note says the machine's state is the likelier cause than the browser. |
+| Firefox | Not tested yet. Unmeasured: it may or may not work. | None |
+| Safari and mobile browsers | Not tested. | None |
+
+### Help test Firefox and other browsers
+
+1. Open https://hiteshghanchi.github.io/qsim-gpu/playground/ in the browser.
+2. Press **Load the engine**.
+3. Keep **Bell pair** selected and press **Next gate** twice. The result should be 50.0% on 00 and
+   50.0% on 11.
+4. Open the [Browser report](https://github.com/HiteshGhanchi/qsim-gpu/issues/new?template=browser-report.yml)
+   issue form and fill it in: the browser and version, whether the engine loaded, the
+   "Engine ready" line, the result, and the largest qubit count you tried.
+
+## Development
+
+Tests and benchmarks:
+
+<details>
+<summary>Commands</summary>
+
+```bash
+.venv/bin/pytest -m "not gpu"        # CPU tests (run anywhere)
+.venv/bin/pytest -m gpu              # GPU tests (NVIDIA GPU + CuPy)
+.venv/bin/python -m bench.run_all    # every benchmark, results in bench/results/
+```
+
+`scripts/gpu_cloud_run.sh` runs the tests and all benchmarks on a cloud GPU: on a free Kaggle T4
+with `python scripts/kaggle_run.py push`, or on Colab with `notebooks/colab_run.ipynb`.
+`python -m bench.report` then rewrites the result tables in this README from the JSON files.
+
+</details>
 
 ## How GPU code is checked without a GPU in CI
 
@@ -312,6 +413,8 @@ through the manual Kaggle workflow).
 - Single GPU only. No noise models or density matrices.
 - Benchmarks come from two GPUs only: a 4 GB RTX 3050 Laptop and a 16 GB Tesla T4 on Kaggle.
 
-## Licence
+## Contributing
 
-MIT
+Bug reports, questions and feedback are welcome in the
+[issue tracker](https://github.com/HiteshGhanchi/qsim-gpu/issues). For browser results, use the
+[Browser report](https://github.com/HiteshGhanchi/qsim-gpu/issues/new?template=browser-report.yml) form.
