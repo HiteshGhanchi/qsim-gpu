@@ -35,14 +35,16 @@ export const fmtSci = (v) => v.toExponential(1);
 /** Draw `draw(width)` into container, and again whenever the container's width changes. */
 export function mount(container, draw) {
   let lastW = 0;
+  let ro = null;
   const render = () => {
+    if (!container.isConnected && ro) { ro.disconnect(); return; }
     const w = Math.max(280, Math.round(container.clientWidth));
     if (w === lastW) return;
     lastW = w;
     container.replaceChildren(draw(w));
   };
   render();
-  if ("ResizeObserver" in window) new ResizeObserver(render).observe(container);
+  if ("ResizeObserver" in window) { ro = new ResizeObserver(render); ro.observe(container); }
   return { redraw() { lastW = 0; render(); } };
 }
 
