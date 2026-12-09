@@ -23,6 +23,7 @@ from qsimgpu.backends.base import (
     StepCallback,
     check_basis_state,
     check_marginal_qubits,
+    check_matrix_targets,
     check_pauli,
     check_unitary_gate,
 )
@@ -74,6 +75,7 @@ class NumpyBackend:
     def apply_matrix(self, matrix: NDArray[np.complex128], targets: tuple[int, ...],
                      controls: tuple[int, ...] = ()) -> None:
         """Apply a 2^k x 2^k matrix to `targets`, only where every control qubit is 1."""
+        check_matrix_targets(self.n_qubits, targets, controls)
         n, k = self.n_qubits, len(targets)
         index: list[int | slice] = [slice(None)] * n
         for c in controls:

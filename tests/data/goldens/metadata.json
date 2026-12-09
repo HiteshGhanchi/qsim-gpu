@@ -1,19 +1,19 @@
 {
- "created_utc": "2026-11-27T15:03:11+00:00",
+ "created_utc": "2026-12-09T10:43:09+00:00",
  "generator": "scripts/make_goldens.py",
  "kernel_hashes": {
-  "qsimgpu/backends/cuda_backend.py": "2e497004cc93ee67810407655443edf82d7184a609002e298e3ebcf9cbf0fdfd",
+  "qsimgpu/backends/cuda_backend.py": "efaf602247f7556ff8c8a426ba8520209dbe26b263218ee774961e54db5626b0",
   "qsimgpu/kernels/common.cuh": "d647a066fab60e57216414094aebae585ddeccbaace981dadbf486defcd6137d",
   "qsimgpu/kernels/expect.cu": "77bd678c2cd348f0499146657c24825e653d2d43895b3516347bdfea50db1bf6",
   "qsimgpu/kernels/gates.cu": "a50b718534a4893e47348692d2caef2e418231746a746ff5f47828e2e0affabe",
   "qsimgpu/kernels/measure.cu": "4d33b64142748c4999973c900003a7619086cbdb99d97d973c17cbb9a8982586"
  },
  "environment": {
-  "timestamp_utc": "2026-11-27T15:03:11+00:00",
+  "timestamp_utc": "2026-12-09T10:43:09+00:00",
   "python": "3.14.8",
   "platform": "Linux-6.5.0-44-generic-x86_64-with-glibc2.39",
   "cpu": "x86_64",
-  "git_commit": "2ad8588-dirty",
+  "git_commit": "e04616d-dirty",
   "gpu": {
    "nvidia_smi_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
    "memory_total": "4096 MiB",
@@ -24,8 +24,8 @@
     "pstate": "P0",
     "current_sm_clock": "1500 MHz",
     "current_mem_clock": "5870 MHz",
-    "power_draw": "15.50 W",
-    "temperature_c": "58",
+    "power_draw": "9.10 W",
+    "temperature_c": "69",
     "clock_event_reasons": "0x0000000000000000",
     "pcie_gen": "1"
    },
@@ -37,7 +37,7 @@
    "nvrtc": "12.9"
   },
   "bandwidth_check": {
-   "copy_64MiB_GBps": 176.17203850227375,
+   "copy_64MiB_GBps": 176.62457788583296,
    "suspect": false,
    "published_GBps": null
   },
@@ -52,7 +52,7 @@
    "qiskit-aer-gpu": null,
    "cuquantum-python-cu12": null,
    "cuquantum-python-cu13": null,
-   "qsim-gpu": "0.2.0"
+   "qsim-gpu": "0.3.1"
   }
  },
  "cases": {
@@ -60,6 +60,7 @@
    "circuit": {
     "n_qubits": 2,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "ry",
@@ -821,6 +822,7 @@
    "circuit": {
     "n_qubits": 2,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "tdg",
@@ -1584,6 +1586,7 @@
    "circuit": {
     "n_qubits": 4,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "ry",
@@ -2367,6 +2370,7 @@
    "circuit": {
     "n_qubits": 4,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "x",
@@ -3182,6 +3186,7 @@
    "circuit": {
     "n_qubits": 6,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "s",
@@ -3963,6 +3968,7 @@
    "circuit": {
     "n_qubits": 6,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "tdg",
@@ -4737,6 +4743,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "x",
@@ -5515,6 +5522,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -6304,6 +6312,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "tdg",
@@ -7104,6 +7113,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "ry",
@@ -7910,6 +7920,7 @@
    "circuit": {
     "n_qubits": 12,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "ry",
@@ -8698,6 +8709,7 @@
    "circuit": {
     "n_qubits": 12,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "s",
@@ -9484,6 +9496,7 @@
    "circuit": {
     "n_qubits": 4,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -9626,6 +9639,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -10082,6 +10096,7 @@
    "circuit": {
     "n_qubits": 12,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -11044,6 +11059,7 @@
    "circuit": {
     "n_qubits": 6,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -12720,6 +12736,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -12838,6 +12855,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -13114,6 +13132,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -13344,6 +13363,7 @@
    "circuit": {
     "n_qubits": 8,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "h",
@@ -13687,6 +13707,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "tdg",
@@ -15550,6 +15571,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "tdg",
@@ -21580,6 +21602,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "unitary",
@@ -41085,6 +41108,7 @@
    "circuit": {
     "n_qubits": 10,
     "n_clbits": 0,
+    "cregs": {},
     "gates": [
      {
       "name": "unitary",

@@ -19,6 +19,7 @@ from qsimgpu.backends.base import (
     StepCallback,
     check_basis_state,
     check_marginal_qubits,
+    check_matrix_targets,
     check_unitary_gate,
     pauli_masks,
 )
@@ -129,6 +130,9 @@ class CudaBackend:
     def apply_1q_matrix(self, m: NDArray[np.complex128], target: int,
                         controls: tuple[int, ...] = ()) -> None:
         """General 2x2 kernel: one thread per amplitude pair whose controls are all 1."""
+        if np.shape(m) != (2, 2):
+            raise ValueError(f"expected a 2x2 matrix, got shape {np.shape(m)}")
+        check_matrix_targets(self.n_qubits, (target,), controls)
         n_work = 1 << (self.n_qubits - 1 - len(controls))
         args = (self._psi, np.int64(n_work), np.int32(target),
                 np.int64(_mask((target, *controls))), np.int64(_mask(controls)),
@@ -142,6 +146,9 @@ class CudaBackend:
         k = len(targets)
         if not 1 <= k <= MAX_K:
             raise ValueError(f"multi-target kernels support 1..{MAX_K} targets, got {k}")
+        if np.shape(m) != (1 << k, 1 << k):
+            raise ValueError(f"expected a {1 << k}x{1 << k} matrix, got shape {np.shape(m)}")
+        check_matrix_targets(self.n_qubits, targets, controls)
         n_work = 1 << (self.n_qubits - k - len(controls))
         pack = 0
         for i, t in enumerate(targets):
@@ -251,7 +258,11 @@ class CudaBackend:
         cum = cp.cumsum(sums)
         total = float(cum[-1])
         u = cp.asarray(np.random.default_rng(seed).random(shots) * total)
-        ids = cp.minimum(cp.searchsorted(cum, u, side="right"), n_chunks - 1).astype(cp.int64)
+        # A draw that rounds up to the total must not land in a chunk that cannot happen.
+        positive = cp.nonzero(sums > 0)[0]
+        if positive.size == 0:
+            raise ValueError("cannot sample: the state has zero norm")
+        ids = cp.minimum(cp.searchsorted(cum, u, side="right"), int(positive[-1])).astype(cp.int64)
         residual = u - (cum[ids] - sums[ids])
         picks = cp.empty(shots, dtype=cp.int64)
         self._k_locate(self._grid(shots), (BLOCK,),

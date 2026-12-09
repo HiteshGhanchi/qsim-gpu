@@ -134,6 +134,23 @@ def check_unitary_gate(gate: Gate, n_qubits: int) -> None:
         raise ValueError(f"{gate.name}: qubit(s) {bad} out of range")
 
 
+def check_matrix_targets(n_qubits: int, targets: tuple[int, ...],
+                         controls: tuple[int, ...] = ()) -> None:
+    """Targets and controls must be distinct qubits inside the register.
+
+    The CUDA kernels index memory from these numbers, so a bad one would write outside the state.
+    """
+    if not targets:
+        raise ValueError("at least one target qubit is needed")
+    qubits = (*targets, *controls)
+    bad = [q for q in qubits if not 0 <= q < n_qubits]
+    if bad:
+        raise ValueError(f"qubit(s) {bad} out of range for {n_qubits} qubits")
+    if len(set(qubits)) != len(qubits):
+        raise ValueError("targets and controls must be different qubits, "
+                         f"got {targets} and {controls}")
+
+
 def check_basis_state(basis_state: int, n_qubits: int) -> None:
     if not 0 <= basis_state < (1 << n_qubits):
         raise ValueError(f"basis state {basis_state} out of range for {n_qubits} qubits")
