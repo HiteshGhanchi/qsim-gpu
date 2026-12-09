@@ -1,7 +1,7 @@
 # qsim-gpu: Round 2 summary
 
-Status as of 2026-12-09. Package `qsim-gpu` (version 0.3.0), imported as `qsimgpu`. Not on PyPI yet;
-install from the repository.
+Status as of 2026-12-09. Package `qsim-gpu` (version 0.3.1, about to be released), imported as `qsimgpu`.
+Published to PyPI as `qsim-gpu` since 0.3.0.
 
 Round 2 made the validated simulator usable by other code, outside users and a website. It was
 planned as eight change requests, W1 to W8, approved together on 2026-11-27. Numbers below are
@@ -57,7 +57,7 @@ GPU, driver, CUDA and library versions.
 
 ## W5: packaging
 
-- **What.** Versions 0.2.0 and 0.3.0 with a changelog (neither published yet). The core needs only NumPy; `import qsimgpu` loads
+- **What.** Versions 0.2.0 and 0.3.0 with a changelog (0.2.0 was never published; 0.3.0 was published to PyPI on 2026-12-09). The core needs only NumPy; `import qsimgpu` loads
   neither CuPy nor scipy (tested in a subprocess). Extras: `vqe`, `gpu-cuda12`, `gpu-cuda13`,
   `compare`, `chem`, `dev`. The package ships `py.typed`.
 - **Why.** The name `qsim` is taken on PyPI. The distribution name `qsim-gpu` was free on 2026-11-27.
@@ -93,8 +93,8 @@ GPU, driver, CUDA and library versions.
 - **Result.** `tests/test_goldens.py` runs on CPU. It recomputes each circuit with the NumPy
   reference and fails if a watched kernel file has changed since the goldens were made. Appending a
   comment to `gates.cu` was checked to trigger that failure. The manual Kaggle workflow
-  (`.github/workflows/gpu-kaggle.yml`) has not been run yet. CI checks stored outputs; it does not
-  execute the kernels.
+  (`.github/workflows/gpu-kaggle.yml`) ran green on a Tesla T4 on 2026-12-09: 571 passed, 2 skipped
+  (GitHub Actions run 48238587378). CI checks stored outputs; it does not execute the kernels.
 
 ## W8: general VQE and LiH
 
@@ -115,7 +115,6 @@ GPU, driver, CUDA and library versions.
 
 ## Known limits and still open
 
-- **Not on PyPI.** Publishing needs the owner to enable trusted publishing on TestPyPI and PyPI.
 - **Firefox is not measured.** Browser timings exist only for Chromium-based engines (Chrome 156 and 158).
 - **The comparison is narrow.** It covers two GPUs, two circuit families (QFT and random depth-100
   circuits) and cuStateVec's general per-gate API only. It is not a general ranking.
@@ -126,6 +125,7 @@ GPU, driver, CUDA and library versions.
   rough figure because the memory clock was unstable in some timings.
 - **Fusion width.** The default fused width is 2, changed from 3 after the healthy-GPU re-run. Widths
   4 and 5 are much slower on both GPUs, and width 3 is slower than width 2 for QFT.
-- **GPU kernels are not run in CI**, and the Kaggle GPU workflow has not been run yet.
+- **GPU kernels are not run on the free CI runners.** The manual Kaggle GPU workflow ran green on a
+  Tesla T4 on 2026-12-09 (571 passed, 2 skipped).
 - **Scope.** Shor's arithmetic is hard-coded for N = 15. The LiH active space is small, and complex64
   VQE does not work for it. There are no noise models or density matrices.

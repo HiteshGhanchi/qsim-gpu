@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like v0.3.0 builds the package and publishes it to TestPyPI.
+# Pushing a tag like v0.3.1 builds the package and publishes it to TestPyPI.
 # Publishing to the real PyPI only happens when started by hand (Actions -> Release ->
 # Run workflow, target = pypi). Both use PyPI trusted publishing: no tokens are stored in the
 # repository. One-time setup on test.pypi.org and pypi.org: add this repository and this

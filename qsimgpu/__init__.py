@@ -31,7 +31,7 @@ from qsimgpu.qasm import QasmError, QasmExportError, from_qasm2, to_qasm2
 if TYPE_CHECKING:
     from qsimgpu.backends.cuda_backend import CudaBackend
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __all__ = [
     "Backend", "Circuit", "CudaBackend", "Gate", "NumpyBackend", "QasmError", "QasmExportError",
     "algorithms", "from_qasm2", "fuse", "run_shots", "to_qasm2", "views", "__version__",

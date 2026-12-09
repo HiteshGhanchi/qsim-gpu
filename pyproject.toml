@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qsim-gpu"
-version = "0.3.0"
+version = "0.3.1"
 description = "A from-scratch GPU statevector quantum circuit simulator, validated against NumPy and Qiskit Aer."
 readme = "README.md"
 license = "MIT"

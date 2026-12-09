@@ -5,6 +5,20 @@ version is 0.x, minor releases may change the public API.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
+### Added
+- Project website (https://hiteshghanchi.github.io/qsim-gpu/): landing page, an in-browser
+  playground running the NumPy backend through Pyodide, results pages and a learn page. Its data
+  is built from `bench/results/` by `scripts/build_site_data.py`.
+- Browser report issue form (`.github/ISSUE_TEMPLATE/browser-report.yml`). Firefox, Safari and
+  mobile browsers are not tested yet.
+
+### Changed
+- README rewritten, with badges, screenshots and a browser compatibility section.
+- Install instructions now point at PyPI (`pip install qsim-gpu`).
+- GitHub Actions workflows moved to action versions that run on Node 24.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added
